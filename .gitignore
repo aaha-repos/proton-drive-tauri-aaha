@@ -1,0 +1,11 @@
+node_modules/
+src-tauri/target/
+src-tauri/gen/
+dist/
+*.AppImage
+*.rpm
+*.deb
+.DS_Store
+*.swp
+.idea/
+.vscode/

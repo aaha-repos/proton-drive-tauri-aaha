@@ -1,0 +1,51 @@
+{
+  "$schema": "https://schema.tauri.app/config/2",
+  "productName": "proton-drive-aaha",
+  "mainBinaryName": "proton-drive-aaha",
+  "version": "../package.json",
+  "identifier": "com.adamandhisagents.protondrive",
+  "build": {
+    "frontendDist": "../frontend"
+  },
+  "app": {
+    "withGlobalTauri": false,
+    "windows": [],
+    "security": {
+      "csp": null,
+      "capabilities": []
+    },
+    "enableGTKAppId": true
+  },
+  "bundle": {
+    "active": true,
+    "targets": [
+      "appimage",
+      "rpm",
+      "deb"
+    ],
+    "category": "Utility",
+    "shortDescription": "Encrypted cloud storage by Proton",
+    "longDescription": "Unofficial Proton Drive desktop app for Linux by Adam And His Agents. Loads the official Proton Drive web app. Not affiliated with Proton AG.",
+    "publisher": "Adam And His Agents (AAHA)",
+    "copyright": "Copyright 2026 Adam And His Agents (AAHA)",
+    "license": "Apache-2.0",
+    "icon": [
+      "icons/32x32.png",
+      "icons/128x128.png",
+      "icons/128x128@2x.png",
+      "icons/icon.png"
+    ],
+    "linux": {
+      "rpm": {
+        "release": "1",
+        "desktopTemplate": "proton-drive-aaha.desktop.hbs"
+      },
+      "deb": {
+        "desktopTemplate": "proton-drive-aaha.desktop.hbs"
+      },
+      "appimage": {
+        "bundleMediaFramework": false
+      }
+    }
+  }
+}

@@ -1,0 +1,15 @@
+{
+  "name": "proton-drive-tauri-aaha",
+  "private": true,
+  "version": "2.0.0",
+  "description": "Unofficial Proton Drive desktop app for Linux (Tauri) by Adam And His Agents",
+  "license": "Apache-2.0",
+  "scripts": {
+    "tauri": "tauri",
+    "build": "tauri build",
+    "icons": "tauri icon assets/icon-source.png"
+  },
+  "devDependencies": {
+    "@tauri-apps/cli": "^2"
+  }
+}
