@@ -2,7 +2,13 @@
 
 Last Updated: 2026-09-24
 
-## v2.0.0 — 2026-09-24 (pre-release)
+## v2.0.0 — 2026-09-24
+
+- Promoted from pre-release on 2026-09-25 after private real-account
+  acceptance on Fedora 44 KDE Plasma. Proton Docs and Sheets open in their
+  own windows and autosave, fixing the Electron edition's loading loop, and
+  Drive's "+ New" button no longer shows twice.
+
 
 - Rebuilt Proton Drive (AAHA) on Tauri 2 and the system WebKitGTK engine,
   replacing the Electron edition (`proton-drive-aaha` v1.3.0) whose v1.4/v1.5

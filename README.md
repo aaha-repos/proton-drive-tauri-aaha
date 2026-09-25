@@ -87,14 +87,15 @@ cloud files.
   has no Google update or telemetry services to block. Proton's own traffic is
   unchanged.
 - The Electron profile at `~/.config/Proton Drive` is not migrated; sign in
-  again once. Remove the old profile with the Electron edition's
-  `./uninstall.sh --purge` when you no longer need it.
+  again once. Once the Electron edition is uninstalled, remove its old profile with
+  `rm -rf ~/.config/"Proton Drive"` when you no longer need it.
 
 ## Status
 
-`v2.0.0` is published as a **pre-release** until real-account acceptance
-(Drive browsing, upload, download, and opening a Proton Doc and Sheet) is
-confirmed privately by the owner.
+`v2.0.0` passed the owner's private real-account acceptance on 2026-09-25 on
+Fedora 44 KDE Plasma (Drive browsing, Proton Docs and Sheets opening in their
+own windows with edits autosaving, and new documents created) and is the
+current release. The Electron edition (`proton-drive-aaha`) is retired.
 
 ## License
 
