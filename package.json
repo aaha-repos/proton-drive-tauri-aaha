@@ -1,7 +1,7 @@
 {
   "name": "proton-drive-tauri-aaha",
   "private": true,
-  "version": "2.0.0",
+  "version": "2.0.1",
   "description": "Unofficial Proton Drive desktop app for Linux (Tauri) by Adam And His Agents",
   "license": "Apache-2.0",
   "scripts": {

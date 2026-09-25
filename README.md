@@ -71,7 +71,7 @@ Or run the AppImage directly from any location. To remove the RPM:
 | Other links | Opened in your default browser; `mailto:` in your mail app. |
 | Blocked | `file:`, `javascript:`, and other non-web schemes. |
 | Docs/Sheets | Open as related windows that share Drive's session and opener. |
-| Downloads | Saved to `~/Downloads`, never overwriting existing files. |
+| Downloads | Saved to `~/Downloads`, never overwriting existing files. A local desktop notification reports each finished download, with a "Show in folder" button. |
 | Uploads | Native GTK file chooser and drag-and-drop. |
 | Single instance | Launching again focuses the existing window. |
 
