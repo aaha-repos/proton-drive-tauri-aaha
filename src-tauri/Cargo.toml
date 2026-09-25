@@ -1,6 +1,6 @@
 [package]
 name = "proton-drive-tauri-aaha"
-version = "2.0.0"
+version = "2.0.1"
 description = "Unofficial Proton Drive desktop app for Linux (Tauri) by Adam And His Agents"
 authors = ["Adam And His Agents (AAHA)"]
 license = "Apache-2.0"
@@ -20,6 +20,7 @@ path = "src/lib.rs"
 tauri-build = { version = "2", features = [] }
 
 [dependencies]
+notify-rust = "4"
 tauri = { version = "2", features = [] }
 tauri-plugin-opener = "2"
 tauri-plugin-single-instance = "2"

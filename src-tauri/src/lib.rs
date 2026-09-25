@@ -8,9 +8,12 @@
 //!   to the system browser/mail client, and non-web schemes are refused.
 //! - Proton Docs/Sheets popups open as related WebKit windows (same session and
 //!   opener relationship), which Proton's editor bootstrap relies on.
-//! - Downloads go to the XDG Downloads folder with non-clobbering names.
+//! - Downloads go to the XDG Downloads folder with non-clobbering names, and a
+//!   local desktop notification reports when each one finishes (nothing leaves
+//!   the machine; it is a D-Bus call to the desktop's notification service).
 //! - No AAHA analytics, crash reporting, or update pings exist in this code.
 
+pub mod notice;
 pub mod policy;
 
 use std::sync::atomic::{AtomicUsize, Ordering};
@@ -44,6 +47,7 @@ fn build_window<R: Runtime>(
 ) -> tauri::Result<WebviewWindow<R>> {
     let nav_app = app.clone();
     let popup_app = app.clone();
+    let dl_app = app.clone();
 
     let mut builder = WebviewWindowBuilder::new(app, label, WebviewUrl::External(url))
         .title(PRODUCT_NAME)
@@ -84,14 +88,19 @@ fn build_window<R: Runtime>(
             };
             let _ = window.set_title(&title);
         })
-        .on_download(|_webview, event| {
+        .on_download(move |_webview, event| {
             match event {
-                // wry already picks ~/Downloads/<name> without overwriting.
-                DownloadEvent::Requested { .. } => {}
-                DownloadEvent::Finished { success, .. } => {
+                // wry already picks ~/Downloads/<name> without overwriting;
+                // remember it so completion can be checked per download.
+                DownloadEvent::Requested { url, destination } => {
+                    notice::remember(url.as_str(), destination);
+                }
+                DownloadEvent::Finished { url, path, success } => {
+                    let (path, success) = notice::resolve(url.as_str(), path, success);
                     if !success {
                         eprintln!("[download] a download did not complete");
                     }
+                    notice::download_finished(&dl_app, path.as_deref(), success);
                 }
                 _ => {}
             }

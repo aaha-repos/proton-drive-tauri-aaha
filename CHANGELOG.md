@@ -2,6 +2,18 @@
 
 Last Updated: 2026-09-24
 
+## v2.0.1 — 2026-09-25
+
+- Finished downloads now show a desktop notification ("Download complete",
+  with the file name and a "Show in folder" button, or "Download failed").
+  It is a local D-Bus call to the desktop's notification service; nothing is
+  sent over the network.
+- Download success is checked against the file actually written, working
+  around a WebKitGTK backend quirk that reports every download after one
+  failure as failed.
+- The Release workflow now publishes as the latest release by default, with an
+  optional `prerelease` input.
+
 ## v2.0.0 — 2026-09-24
 
 - Promoted from pre-release on 2026-09-25 after private real-account

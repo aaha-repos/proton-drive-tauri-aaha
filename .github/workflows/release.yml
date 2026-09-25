@@ -9,6 +9,11 @@ on:
         description: "Existing draft release tag to build and publish (for example v1.3.0)"
         required: true
         type: string
+      prerelease:
+        description: "Publish as a pre-release instead of the latest release"
+        required: false
+        type: boolean
+        default: false
 permissions:
   contents: write
 concurrency:
@@ -20,6 +25,7 @@ jobs:
     env:
       GH_TOKEN: ${{ github.token }}
       TAG: ${{ inputs.tag }}
+      PRERELEASE: ${{ inputs.prerelease }}
     steps:
       - name: Resolve draft release target
         id: target
@@ -48,4 +54,8 @@ jobs:
           mapfile -t images < <(find dist -maxdepth 1 -type f \( -name '*.AppImage' -o -name '*.rpm' -o -name '*.deb' \))
           [[ ${#images[@]} -eq 3 ]] || { echo "Expected one AppImage, RPM, and DEB" >&2; exit 1; }
           gh release upload "$TAG" "${images[@]}" dist/SHA256SUMS --clobber --repo "$GITHUB_REPOSITORY"
-          gh release edit "$TAG" --draft=false --prerelease --repo "$GITHUB_REPOSITORY"
+          if [[ "$PRERELEASE" == "true" ]]; then
+            gh release edit "$TAG" --draft=false --prerelease --repo "$GITHUB_REPOSITORY"
+          else
+            gh release edit "$TAG" --draft=false --prerelease=false --latest --repo "$GITHUB_REPOSITORY"
+          fi
