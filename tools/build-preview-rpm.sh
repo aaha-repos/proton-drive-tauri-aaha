@@ -21,7 +21,17 @@ topdir="$repo_root/build/rpm"
 output="$repo_root/dist/qt-preview"
 mkdir -p "$topdir"/{BUILD,BUILDROOT,RPMS,SOURCES,SPECS,SRPMS} "$output"
 archive="$topdir/SOURCES/$name-$version.tar.gz"
-git -C "$repo_root" archive --format=tar --prefix="$name-$version/" "$resolved" | gzip -n > "$archive"
+git -C "$repo_root" archive --format=tar --prefix="$name-$version/" "$resolved" -- \
+  CMakeLists.txt src-qt tests/qt assets/qt/aaha-drive.svg \
+  packaging/fedora/Containerfile.preview \
+  packaging/fedora/proton-drive-aaha-qt-preview.desktop \
+  packaging/fedora/proton-drive-aaha-qt-preview.spec \
+  tools/build-preview-rpm.sh tools/verify-preview-rpm.sh tools/verify-preview-source.sh \
+  LICENSE README.md PRIVACY.md NOTICE CHANGELOG.md \
+  docs/research/2026-12-08-fedora-qtwebengine-google-boundary.md \
+  docs/research/2026-12-08-proton-drive-qt-provider-rights.md \
+  docs/testing/fedora-qt-preview.md | gzip -n > "$archive"
+tools/verify-preview-source.sh "$archive"
 cp "$repo_root/packaging/fedora/$name.spec" "$topdir/SPECS/$name.spec"
 if command -v rpmbuild >/dev/null 2>&1; then
   rpmbuild --define "_topdir $topdir" -ba "$topdir/SPECS/$name.spec"

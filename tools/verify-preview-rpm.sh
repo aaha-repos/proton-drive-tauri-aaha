@@ -29,7 +29,10 @@ has_path() {
 for required in \
   /usr/bin/proton-drive-aaha-qt-preview \
   /usr/share/applications/proton-drive-aaha-qt-preview.desktop \
-  /usr/share/icons/hicolor/scalable/apps/proton-drive-aaha-qt-preview.svg; do
+  /usr/share/icons/hicolor/scalable/apps/proton-drive-aaha-qt-preview.svg \
+  /usr/share/doc/proton-drive-aaha-qt-preview/docs/testing/fedora-qt-preview.md \
+  /usr/share/doc/proton-drive-aaha-qt-preview/docs/research/2026-12-08-fedora-qtwebengine-google-boundary.md \
+  /usr/share/doc/proton-drive-aaha-qt-preview/docs/research/2026-12-08-proton-drive-qt-provider-rights.md; do
   if ! has_path "$required"; then
     printf 'Preview RPM lacks %s\n' "$required" >&2
     exit 1

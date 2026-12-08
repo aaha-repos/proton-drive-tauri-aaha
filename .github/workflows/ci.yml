@@ -1,27 +1,63 @@
-name: CI
+# SPDX-License-Identifier: Apache-2.0
+name: Fedora Qt preview validation
+
+# A maintainer dispatches this only after reviewing the exact commit, including
+# workflow and build-script changes. No pull-request or branch-push execution.
 on:
-  push:
-    branches: [master]
-  pull_request:
+  workflow_dispatch:
+    inputs:
+      revision:
+        description: Reviewed 40-character Git commit SHA
+        required: true
+        type: string
+
 permissions:
   contents: read
+
 jobs:
-  validate-app:
+  validate-preview:
     runs-on: ubuntu-latest
+    timeout-minutes: 45
+    container:
+      image: registry.fedoraproject.org/fedora:45@sha256:fbd187fe2847cc3e73d11ef1eb942a658efba9d3a934197c6b92c58ea96fd0f4
+      options: --shm-size=512m
+    defaults:
+      run:
+        shell: bash
+    env:
+      REVIEWED_SHA: ${{ inputs.revision }}
     steps:
-      - uses: actions/checkout@v7
-      - uses: actions/setup-node@v7
-        with:
-          node-version: 22
-          cache: npm
-      - name: Install WebKitGTK build dependencies
+      - name: Install Fedora build dependencies
         run: |
-          sudo apt-get update
-          sudo apt-get install -y libwebkit2gtk-4.1-dev build-essential file libxdo-dev libssl-dev libayatana-appindicator3-dev librsvg2-dev rpm
-      - uses: dtolnay/rust-toolchain@stable
-      - uses: Swatinem/rust-cache@v2
+          dnf install -y --setopt=install_weak_deps=False \
+            git gzip findutils coreutils shadow-utils util-linux \
+            rpm-build cmake gcc-c++ ninja-build desktop-file-utils \
+            qt6-qtbase-devel qt6-qtwebengine-devel
+          cat /etc/fedora-release
+          rpm -q qt6-qtbase qt6-qtwebengine
+      - name: Require an exact reviewed revision
+        run: |
+          [[ "$REVIEWED_SHA" =~ ^[0-9a-f]{40}$ ]]
+      - uses: actions/checkout@v7
         with:
-          workspaces: src-tauri
-      - run: bash -n build.sh
-      - run: npm audit --audit-level=high
-      - run: ./build.sh
+          ref: ${{ inputs.revision }}
+          persist-credentials: false
+      - name: Validate checkout without release credentials
+        run: |
+          test "$(git rev-parse HEAD)" = "$REVIEWED_SHA"
+          useradd -m aaha-ci
+          chown -R aaha-ci:aaha-ci "$GITHUB_WORKSPACE"
+          install -d -m 700 -o aaha-ci -g aaha-ci /tmp/aaha-qt-runtime
+          runuser -u aaha-ci -- env \
+            HOME=/home/aaha-ci XDG_RUNTIME_DIR=/tmp/aaha-qt-runtime \
+            GITHUB_WORKSPACE="$GITHUB_WORKSPACE" REVIEWED_SHA="$REVIEWED_SHA" \
+            bash -c '
+              set -euo pipefail
+              cd "$GITHUB_WORKSPACE"
+              cmake -S . -B build/qt -G Ninja -DBUILD_TESTING=ON
+              cmake --build build/qt
+              ctest --test-dir build/qt --output-on-failure
+              tools/build-preview-rpm.sh "$REVIEWED_SHA"
+              cd dist/qt-preview
+              sha256sum -c SHA256SUMS
+            '

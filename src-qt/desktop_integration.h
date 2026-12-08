@@ -12,6 +12,7 @@ struct DownloadNotice {
 };
 
 DownloadNotice downloadNotice(const QString &path, bool success);
+QString notificationBodyMarkup(const QString &plain);
 
 class DesktopIntegration : public QObject {
     Q_OBJECT

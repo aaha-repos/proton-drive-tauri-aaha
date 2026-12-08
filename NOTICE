@@ -1,21 +1,35 @@
-Proton Drive (AAHA) — Tauri edition
+Proton Drive (AAHA) — Tauri release and Qt preview
 Copyright 2026 Adam And His Agents (AAHA)
 
-This product is licensed under the Apache License, Version 2.0.
+The AAHA wrapper and launcher code is licensed under Apache-2.0. See LICENSE.
 
---------------------------------------------------------------------------
-Trademark & affiliation disclaimer
---------------------------------------------------------------------------
-This is an UNOFFICIAL, third-party desktop wrapper. It is NOT affiliated
-with, endorsed by, or sponsored by Proton AG. "Proton", "Proton Drive",
-and related names and logos are trademarks of Proton AG.
+Trademark and affiliation
+-------------------------
+This is an UNOFFICIAL, third-party desktop wrapper. It is not affiliated
+with, endorsed by, or sponsored by Proton AG. “Proton”, “Proton Drive”,
+and related names and logos are trademarks of Proton AG. Proton provides
+the hosted service; AAHA does not resell, modify or redistribute the
+hosted web app.
 
-This project contains only the wrapper/launcher code authored by
-Adam And His Agents. It loads the official Proton Drive web app
-(https://drive.proton.me) inside a Tauri (WebKitGTK) window. It does not
-include, modify, or redistribute Proton's software or service. The Proton
-Drive icon included here is the property of Proton AG and is used solely to
-identify the app being launched.
+Artwork
+-------
+The current Tauri release and its source tree include an icon identified
+in the prior NOTICE as Proton AG property. That icon is not included in
+the Qt preview RPM. The Qt preview packages original AAHA artwork from
+assets/qt/aaha-drive.svg with a distinct preview launcher identity.
+Review the final public app name, visuals and affiliation notice before
+production promotion.
 
-Your use of Proton Drive through this wrapper remains subject to Proton's
+Third-party software
+--------------------
+The Tauri release uses Fedora WebKitGTK. The Qt preview dynamically
+links Fedora Qt WebEngine, which includes Chromium code and separately
+licensed components. The preview RPM does not bundle Google Chrome or
+Proton web-client, SDK or CLI source. Fedora Qt packages and their license
+notices are supplied through Fedora's package channel; consult their
+package metadata and the provider-rights review in
+docs/research/2026-12-08-proton-drive-qt-provider-rights.md before
+redistribution. The AAHA Apache-2.0 license does not replace those terms.
+
+Use of Proton Drive through either edition remains subject to Proton's
 own Terms of Service and Privacy Policy.

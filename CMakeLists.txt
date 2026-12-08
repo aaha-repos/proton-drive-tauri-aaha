@@ -30,6 +30,13 @@ install(FILES packaging/fedora/proton-drive-aaha-qt-preview.desktop
 install(FILES assets/qt/aaha-drive.svg
         DESTINATION ${CMAKE_INSTALL_DATAROOTDIR}/icons/hicolor/scalable/apps
         RENAME proton-drive-aaha-qt-preview.svg)
+set(AAHA_PREVIEW_DOCDIR ${CMAKE_INSTALL_DATAROOTDIR}/doc/proton-drive-aaha-qt-preview)
+install(FILES docs/testing/fedora-qt-preview.md
+        DESTINATION ${AAHA_PREVIEW_DOCDIR}/docs/testing)
+install(FILES
+        docs/research/2026-12-08-fedora-qtwebengine-google-boundary.md
+        docs/research/2026-12-08-proton-drive-qt-provider-rights.md
+        DESTINATION ${AAHA_PREVIEW_DOCDIR}/docs/research)
 
 if(BUILD_TESTING)
   add_executable(test_navigation_policy tests/qt/test_navigation_policy.cpp)
@@ -57,4 +64,11 @@ if(BUILD_TESTING)
   target_link_libraries(test_download_manager PRIVATE proton_drive_qt_core Qt6::Test)
   add_test(NAME download_manager COMMAND test_download_manager)
   set_tests_properties(download_manager PROPERTIES ENVIRONMENT "QT_QPA_PLATFORM=offscreen")
+
+  add_executable(test_launch_arguments tests/qt/test_launch_arguments.cpp)
+  target_link_libraries(test_launch_arguments PRIVATE Qt6::Core Qt6::Test)
+  add_dependencies(test_launch_arguments proton-drive-aaha-qt-preview)
+  add_test(NAME launch_arguments COMMAND test_launch_arguments)
+  set_tests_properties(launch_arguments PROPERTIES
+    ENVIRONMENT "AAHA_TEST_APP=$<TARGET_FILE:proton-drive-aaha-qt-preview>")
 endif()

@@ -22,7 +22,9 @@ QString uniqueDownloadName(const QString &suggested, const QDir &directory,
         const QString candidate = suffix == 0
                                       ? name
                                       : stem + QStringLiteral(" (%1)").arg(suffix) + extension;
-        if (!directory.exists(candidate) && !reserved.contains(candidate)) {
+        if (!directory.exists(candidate) &&
+            !QFileInfo(directory.filePath(candidate)).isSymbolicLink() &&
+            !reserved.contains(candidate)) {
             return candidate;
         }
     }

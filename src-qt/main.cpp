@@ -9,8 +9,13 @@
 #include <QStandardPaths>
 
 #include <exception>
+#include <cstdio>
 
 int main(int argc, char **argv) {
+    if (argc != 1) {
+        std::fputs("Command-line options are not supported.\n", stderr);
+        return 2;
+    }
     qunsetenv("QTWEBENGINE_REMOTE_DEBUGGING");
     qunsetenv("QTWEBENGINE_DISABLE_SANDBOX");
     qunsetenv("QTWEBENGINE_CHROMIUM_FLAGS");

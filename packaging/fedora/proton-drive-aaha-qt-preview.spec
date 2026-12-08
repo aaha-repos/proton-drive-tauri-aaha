@@ -3,7 +3,7 @@ Name:           proton-drive-aaha-qt-preview
 Version:        3.0.0~preview
 Release:        1%{?dist}
 Summary:        Unofficial Qt preview for Proton Drive on Fedora KDE
-License:        Apache-2.0
+License:        Apache-2.0 AND CC-BY-4.0
 URL:            https://github.com/aaha-repos/proton-drive-tauri-aaha
 Source0:        %{name}-%{version}.tar.gz
 
@@ -35,6 +35,7 @@ desktop-file-validate packaging/fedora/proton-drive-aaha-qt-preview.desktop
 %files
 %license LICENSE
 %doc README.md PRIVACY.md NOTICE
+%doc %{_docdir}/%{name}/docs
 %{_bindir}/proton-drive-aaha-qt-preview
 %{_datadir}/applications/proton-drive-aaha-qt-preview.desktop
 %{_datadir}/icons/hicolor/scalable/apps/proton-drive-aaha-qt-preview.svg

@@ -10,8 +10,21 @@
 
 #include <utility>
 
+namespace {
+QString printableText(const QString &input) {
+    QString display;
+    display.reserve(input.size());
+    for (const QChar character : input) {
+        display.append(character.isPrint() && character.category() != QChar::Other_Format
+                           ? character
+                           : QLatin1Char(' '));
+    }
+    return display;
+}
+} // namespace
+
 DownloadNotice downloadNotice(const QString &path, bool success) {
-    const QString name = QFileInfo(path).fileName();
+    const QString name = printableText(QFileInfo(path).fileName());
     if (success) {
         return {QStringLiteral("Download complete"),
                 name.isEmpty() ? QStringLiteral("Saved to Downloads")
@@ -22,6 +35,10 @@ DownloadNotice downloadNotice(const QString &path, bool success) {
             name.isEmpty() ? QStringLiteral("The file could not be saved")
                            : name + QStringLiteral(" could not be saved"),
             false};
+}
+
+QString notificationBodyMarkup(const QString &plain) {
+    return printableText(plain).toHtmlEscaped();
 }
 
 DesktopIntegration::DesktopIntegration(QDBusConnection bus, QObject *parent)
@@ -59,7 +76,7 @@ void DesktopIntegration::notifyDownload(const QString &path, bool success) {
     message.setArguments({QStringLiteral("Proton Drive (AAHA)"),
                           QVariant::fromValue(uint(0)),
                           QStringLiteral("proton-drive-aaha-qt-preview"),
-                          notice.summary, notice.body, actions, hints, -1});
+                          notice.summary, notificationBodyMarkup(notice.body), actions, hints, -1});
     auto *watcher = new QDBusPendingCallWatcher(bus_.asyncCall(message), this);
     connect(watcher, &QDBusPendingCallWatcher::finished, this,
             [this, watcher, path, notice] {

@@ -4,18 +4,24 @@
 
 #include <QDir>
 #include <QFile>
+#include <QFileInfo>
 #include <QSignalSpy>
 #include <QTemporaryDir>
 #include <QTest>
 #include <QWebEnginePage>
+
+#include <unistd.h>
 
 class DownloadManagerTest : public QObject {
     Q_OBJECT
 
 private slots:
     void existingAndActiveNamesAreNotReused();
+    void danglingSymlinkNameIsNotReused();
     void suggestedPathCannotEscapeDownloads();
     void noticesReportActualOutcomeWithoutAccountData();
+    void fallbackNoticeRemovesFilenameControls();
+    void notificationBodyEscapesMarkupAndControls();
     void missingNotificationBusFallsBackImmediately();
     void anonymousDataDownloadUsesTheSessionManager();
 };
@@ -35,6 +41,17 @@ void DownloadManagerTest::existingAndActiveNamesAreNotReused() {
              QStringLiteral("report (2).pdf"));
     QVERIFY(existing.open(QIODevice::ReadOnly));
     QCOMPARE(existing.readAll(), QByteArray("old"));
+}
+
+void DownloadManagerTest::danglingSymlinkNameIsNotReused() {
+    QTemporaryDir dir;
+    QVERIFY(dir.isValid());
+    const QString link = dir.filePath(QStringLiteral("sample.txt"));
+    const QByteArray native = link.toLocal8Bit();
+    QCOMPARE(::symlink("missing-target.txt", native.constData()), 0);
+    QVERIFY(QFileInfo(link).isSymbolicLink());
+    QCOMPARE(uniqueDownloadName(QStringLiteral("sample.txt"), QDir(dir.path()), {}),
+             QStringLiteral("sample (1).txt"));
 }
 
 void DownloadManagerTest::suggestedPathCannotEscapeDownloads() {
@@ -59,6 +76,22 @@ void DownloadManagerTest::noticesReportActualOutcomeWithoutAccountData() {
     QVERIFY(!failure.offerReveal);
     QVERIFY(!success.body.contains(QStringLiteral("/home/u/")));
     QVERIFY(!failure.body.contains(QStringLiteral("https://")));
+}
+
+void DownloadManagerTest::fallbackNoticeRemovesFilenameControls() {
+    const DownloadNotice notice = downloadNotice(QStringLiteral("/tmp/bad\nname.pdf"), false);
+    QCOMPARE(notice.body, QStringLiteral("bad name.pdf could not be saved"));
+}
+
+void DownloadManagerTest::notificationBodyEscapesMarkupAndControls() {
+    const QString escaped = notificationBodyMarkup(
+        QStringLiteral("<a href=\"https://evil.example\">file</a>&.txt"));
+    QVERIFY(!escaped.contains(QLatin1Char('<')));
+    QVERIFY(!escaped.contains(QLatin1Char('>')));
+    QVERIFY(escaped.contains(QStringLiteral("&lt;a")));
+    QVERIFY(escaped.contains(QStringLiteral("&amp;.txt")));
+    QCOMPARE(notificationBodyMarkup(QStringLiteral("bad\nname.pdf")),
+             QStringLiteral("bad name.pdf"));
 }
 
 void DownloadManagerTest::missingNotificationBusFallsBackImmediately() {

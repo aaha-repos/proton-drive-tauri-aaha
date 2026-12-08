@@ -1,102 +1,52 @@
-# Proton Drive for Linux — AAHA (Tauri edition)
+# Proton Drive for Fedora KDE — AAHA
 
-Last Updated: 2026-09-24
+Last updated: 2026-12-08
 
-Unofficial Proton Drive desktop app for Fedora KDE, built with
-[Tauri 2](https://tauri.app/) by **Adam And His Agents (AAHA)**. It opens
-Proton's official web app (`https://drive.proton.me`) in a dedicated window.
+An unofficial desktop shell for [Proton Drive](https://drive.proton.me/) by Adam And His Agents (AAHA). It opens Proton's hosted web app; it does not provide native file sync or a Proton service. AAHA is not affiliated with Proton AG.
 
-This replaces the Electron wrapper (`proton-drive-aaha`, last release v1.3.0).
-The Electron v1.4/v1.5 candidates could not get Proton Docs/Sheets past their
-loading screen inside Chromium/Electron; this edition uses the system WebKit
-engine instead, which Proton supports through Safari.
+## Editions
 
-> Not affiliated with Proton AG. See `NOTICE`.
+| Edition | Status | Renderer | Package identity |
+| --- | --- | --- | --- |
+| Tauri v2.0.1 | Current public release | Fedora WebKitGTK | `proton-drive-aaha` |
+| Qt v3.0.0 preview | Private owner test; not released | Fedora Qt WebEngine (Chromium based) | `proton-drive-aaha-qt-preview` |
 
-## Why Tauri
+The [Tauri v2.0.1 release](https://github.com/aaha-repos/proton-drive-tauri-aaha/releases/tag/v2.0.1) remains available while the Qt replacement is validated. The two editions have separate executable, launcher and data identities. The Qt preview does not copy or remove the Tauri profile.
 
-- **No bundled Chromium.** The app is a few megabytes and uses Fedora's
-  `webkit2gtk4.1`, which Fedora keeps patched through normal system updates.
-- **No Google components.** There is no Chromium updater, Safe Browsing, or
-  other Google background service to disable.
-- **No bridge from the web page to your system.** Proton's pages get no Tauri
-  IPC access (no capabilities are granted, `withGlobalTauri` is off).
+## Qt preview
 
-## Fedora requirements
+The preview targets **Fedora 45 x86_64 KDE Plasma** and Fedora's Qt 6.11 packages. It has a Qt-owned window around the official Drive, Docs and Sheets pages, one persistent Qt profile shared across its windows, guarded top-level navigation, single-instance focus, collision-safe downloads and local desktop notifications. Browser push is disabled. The owner still needs to verify the installed RPM's real-account flows on a separate physical workstation; a passing Qt Simple Browser test is renderer evidence only.
 
-Running a prebuilt RPM or AppImage only needs WebKitGTK, which KDE and GNOME
-installs normally already have:
+The preview RPM is built from a clean, exact Git revision with:
 
 ```bash
-sudo dnf install webkit2gtk4.1
+tools/build-preview-rpm.sh <full-commit-sha>
 ```
 
-Building from source additionally needs Rust (via `rustup`), Node.js, and:
+The script writes an RPM, SRPM, `SHA256SUMS` and `source-revision.txt` under `dist/qt-preview/`. A Fedora 45 container is used when `rpmbuild` is unavailable locally. See the [private-host acceptance guide](docs/testing/fedora-qt-preview.md) for checksum verification, installation and the full test sequence. The local preview RPM is **unsigned** and is not a managed release or a COPR package.
+
+The Qt profile uses the XDG data and cache locations, normally `~/.local/share/aaha/proton-drive-qt/storage/` and `~/.cache/aaha/proton-drive-qt/cache/`. It is independent of the preview launcher name so an accepted production Qt package can use the same profile after every preview process has exited. Qt saves session cookies to disk for the requested restart persistence. Do not remove either edition's profile during validation.
+
+Qt WebEngine contains Chromium code. The [Qt/Google boundary audit](docs/research/2026-12-08-fedora-qtwebengine-google-boundary.md) and [privacy notice](PRIVACY.md) describe what is known and what still requires final-artifact validation. The Qt preview does not include Google Chrome or a separate Chrome updater. This is not a promise that no Google endpoint can be contacted in every web flow.
+
+## Current Tauri release
+
+Tauri v2.0.1 uses the system WebKitGTK renderer and exposes no Tauri IPC to Proton pages. Its manual RPM, AppImage and DEB are available from its GitHub release. There is currently no managed DNF repository for that edition. On Fedora, install its downloaded RPM with DNF; `./build.sh` is the legacy Tauri three-format source build. The Tauri profile lives under `~/.local/share/com.adamandhisagents.protondrive/` and stays available during Qt testing.
+
+For a downloaded Tauri RPM, from its directory:
 
 ```bash
-sudo dnf install webkit2gtk4.1-devel openssl-devel curl wget file \
-  libappindicator-gtk3-devel librsvg2-devel libxdo-devel rpm-build
-sudo dnf group install "c-development"
+sudo dnf install ./proton-drive-aaha-[0-9]*.x86_64.rpm
 ```
 
-## Install
+Its in-app pages are Proton HTTPS origins; external web and mail links use the system handler. Docs and Sheets use related WebKit windows, and downloads use the desktop Downloads folder and local notifications. Fedora's WebKitGTK supplies the renderer; the Tauri edition does not bundle Chromium.
 
-If the Electron edition is installed, remove it first so the two launchers do
-not share a taskbar identity (your old profile is kept):
+The Tauri edition replaced an earlier Electron wrapper. Its WebKitGTK choice avoided bundling Chromium in that edition; the Qt preview makes a different, disclosed renderer choice. Historical Tauri behavior and changes are in [CHANGELOG.md](CHANGELOG.md).
 
-```bash
-cd proton-drive-aaha && ./uninstall.sh
-```
+## Release status
 
-Prefer the RPM from the latest release on Fedora:
+The Qt preview is a test artifact. A public v3.0.0 Fedora RPM and new COPR channel require installed-artifact acceptance, the final network and rights review, security and repository controls, signed package/repository verification, and an owner cutover decision. Until then, the Tauri v2.0.1 release remains the public version.
 
-```bash
-sudo dnf install ./proton-drive-aaha-*.x86_64.rpm   # installs /usr/bin/proton-drive-aaha
-```
+## License and affiliation
 
-Or run the AppImage directly from any location. To remove the RPM:
-`sudo dnf remove proton-drive-aaha`.
-
-## Build
-
-```bash
-./build.sh     # locked build; writes AppImage, RPM, DEB, and SHA256SUMS to dist/
-```
-
-## Behaviour
-
-| Area | Behaviour |
-| --- | --- |
-| In-app pages | HTTPS `proton.me` and subdomains only (Drive, Docs, Sheets, Account). |
-| Other links | Opened in your default browser; `mailto:` in your mail app. |
-| Blocked | `file:`, `javascript:`, and other non-web schemes. |
-| Docs/Sheets | Open as related windows that share Drive's session and opener. |
-| Downloads | Saved to `~/Downloads`, never overwriting existing files. A local desktop notification reports each finished download, with a "Show in folder" button. |
-| Uploads | Native GTK file chooser and drag-and-drop. |
-| Single instance | Launching again focuses the existing window. |
-
-Profile data (cookies, local storage, caches) lives under
-`~/.local/share/com.adamandhisagents.protondrive/`. Delete that folder to sign
-out completely and clear local data; it does not affect your Proton account or
-cloud files.
-
-## Differences from the Electron edition
-
-- Hostname-level request blocking (Electron's `webRequest`) is not available
-  in WebKitGTK through Tauri. It is also less relevant here because WebKitGTK
-  has no Google update or telemetry services to block. Proton's own traffic is
-  unchanged.
-- The Electron profile at `~/.config/Proton Drive` is not migrated; sign in
-  again once. Once the Electron edition is uninstalled, remove its old profile with
-  `rm -rf ~/.config/"Proton Drive"` when you no longer need it.
-
-## Status
-
-`v2.0.0` passed the owner's private real-account acceptance on 2026-09-25 on
-Fedora 44 KDE Plasma (Drive browsing, Proton Docs and Sheets opening in their
-own windows with edits autosaving, and new documents created) and is the
-current release. The Electron edition (`proton-drive-aaha`) is retired.
-
-## License
-
-Apache-2.0. See `LICENSE` and `NOTICE`.
+AAHA wrapper code is Apache-2.0. The hosted Proton service and Fedora Qt dependencies have their own terms and licenses. See [NOTICE](NOTICE) and the [provider-rights review](docs/research/2026-12-08-proton-drive-qt-provider-rights.md).
