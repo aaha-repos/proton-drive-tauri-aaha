@@ -56,7 +56,7 @@ Record only **pass**, **fail**, or **not offered** for each check, plus a short 
 5. Docs and Sheets windows open and close without blank leftovers; the editor works across window handoff.
 6. Upload through the file picker; test folder upload if the site offers it; test drag-and-drop.
 7. Copy and paste within Docs and Sheets, and try a normal clipboard interaction between the app and desktop.
-8. Download a document, an image and any format you commonly use. Repeat a download with the same suggested filename; confirm neither file is overwritten. Check completion/failure notices and **Show in folder**.
+8. Download a document, an image and any format you commonly use. Repeat a download with the same suggested filename; confirm neither file is overwritten. Check completion/failure notices and **Show in folder**. If a transfer lasts long enough, attempt to close the main window during it: answer **No** to keep downloading and leave the window open; answer **Yes** to cancel and close, with a failure notice.
 9. Open a non-Proton help or external link; confirm it opens in the system browser or mail client, rather than replacing the Drive page.
 10. Launch the preview a second time while it is open; confirm the existing window is focused.
 11. Work through core controls with keyboard only. Check visible focus, larger fonts, alternate colors and screen-reader information for AAHA-owned controls. Record provider-page limitations separately.

@@ -4,6 +4,8 @@
 #include "drive_page.h"
 
 #include <QTimer>
+#include <QCloseEvent>
+#include <QMessageBox>
 #include <QWebEngineSettings>
 
 DriveView::DriveView(BrowserSession *session, QWidget *parent)
@@ -18,6 +20,8 @@ QWebEngineView *DriveView::createWindow(QWebEnginePage::WebWindowType type) {
 
 DriveWindow::DriveWindow(BrowserSession *session, bool popup, QWidget *parent)
     : QMainWindow(parent),
+      session_(session),
+      popup_(popup),
       view_(new DriveView(session, this)),
       page_(new DrivePage(session->profile(), popup, view_)) {
     setWindowTitle(QStringLiteral("Proton Drive"));
@@ -47,4 +51,19 @@ DriveView *DriveWindow::view() const {
 
 DrivePage *DriveWindow::page() const {
     return page_;
+}
+
+void DriveWindow::closeEvent(QCloseEvent *event) {
+    if (!popup_ && session_->hasActiveDownloads()) {
+        const auto answer = QMessageBox::question(
+            this, QStringLiteral("Download in progress"),
+            QStringLiteral("Downloads are still in progress. Cancel them and close?"),
+            QMessageBox::Yes | QMessageBox::No, QMessageBox::No);
+        if (answer != QMessageBox::Yes) {
+            event->ignore();
+            return;
+        }
+        session_->cancelActiveDownloads();
+    }
+    QMainWindow::closeEvent(event);
 }

@@ -34,6 +34,11 @@ git -C "$repo_root" archive --format=tar --prefix="$name-$version/" "$resolved" 
 tools/verify-preview-source.sh "$archive"
 cp "$repo_root/packaging/fedora/$name.spec" "$topdir/SPECS/$name.spec"
 if command -v rpmbuild >/dev/null 2>&1; then
+  if [[ $(rpm -E '%{fedora}') != 45 || $(rpm -E '%{_arch}') != x86_64 ||
+        $(uname -m) != x86_64 ]]; then
+    printf 'Local rpmbuild must run on Fedora 45 x86_64\n' >&2
+    exit 1
+  fi
   rpmbuild --define "_topdir $topdir" -ba "$topdir/SPECS/$name.spec"
 else
   builder=localhost/aaha-fedora45-qt-preview-builder:latest
@@ -45,17 +50,17 @@ else
     rpmbuild --define "_topdir $topdir" -ba "$topdir/SPECS/$name.spec"
 fi
 
-mapfile -t binaries < <(find "$topdir/RPMS/x86_64" -maxdepth 1 -type f -name "$name-$version-*.x86_64.rpm" -print)
-mapfile -t sources < <(find "$topdir/SRPMS" -maxdepth 1 -type f -name "$name-$version-*.src.rpm" -print)
-if [[ ${#binaries[@]} -ne 1 || ${#sources[@]} -ne 1 ]]; then
-  printf 'Expected exactly one preview RPM and one SRPM\n' >&2
+binary="$topdir/RPMS/x86_64/$name-$version-1.fc45.x86_64.rpm"
+source="$topdir/SRPMS/$name-$version-1.fc45.src.rpm"
+if [[ ! -f "$binary" || ! -f "$source" ]]; then
+  printf 'Expected Fedora 45 preview RPM and SRPM\n' >&2
   exit 1
 fi
-cp "${binaries[0]}" "${sources[0]}" "$output/"
-tools/verify-preview-rpm.sh "$output/$(basename "${binaries[0]}")"
+cp "$binary" "$source" "$output/"
+tools/verify-preview-rpm.sh "$output/$(basename "$binary")"
 (
   cd "$output"
-  sha256sum "$(basename "${binaries[0]}")" "$(basename "${sources[0]}")" > SHA256SUMS
+  sha256sum "$(basename "$binary")" "$(basename "$source")" > SHA256SUMS
 )
 printf '%s\n' "$resolved" > "$output/source-revision.txt"
 printf 'Built preview from %s in %s\n' "$resolved" "$output"

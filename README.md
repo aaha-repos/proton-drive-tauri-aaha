@@ -15,7 +15,7 @@ The [Tauri v2.0.1 release](https://github.com/aaha-repos/proton-drive-tauri-aaha
 
 ## Qt preview
 
-The preview targets **Fedora 45 x86_64 KDE Plasma** and Fedora's Qt 6.11 packages. It has a Qt-owned window around the official Drive, Docs and Sheets pages, one persistent Qt profile shared across its windows, guarded top-level navigation, single-instance focus, collision-safe downloads and local desktop notifications. Browser push is disabled. The owner still needs to verify the installed RPM's real-account flows on a separate physical workstation; a passing Qt Simple Browser test is renderer evidence only.
+The preview targets **Fedora 45 x86_64 KDE Plasma** and Fedora's Qt 6.11 packages. It has a Qt-owned window around the official Drive, Docs and Sheets pages, one persistent Qt profile shared across its windows, guarded top-level navigation, single-instance focus, collision-safe downloads and local desktop notifications. Closing the main window during a download offers a keep-or-cancel choice. Browser push is disabled. The owner still needs to verify the installed RPM's real-account flows on a separate physical workstation; a passing Qt Simple Browser test is renderer evidence only.
 
 The preview RPM is built from a clean, exact Git revision with:
 

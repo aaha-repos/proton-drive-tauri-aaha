@@ -3,14 +3,34 @@
 #include "drive_window.h"
 
 #include <QPointer>
+#include <QApplication>
+#include <QMessageBox>
+#include <QPushButton>
+#include <QSignalSpy>
 #include <QTemporaryDir>
 #include <QTest>
+#include <QTimer>
+#include <QWebEngineProfile>
 
 class ExposedDrivePage : public DrivePage {
 public:
     using DrivePage::DrivePage;
     using DrivePage::acceptNavigationRequest;
+    void sendConsoleSentinel() {
+        javaScriptConsoleMessage(QWebEnginePage::WarningMessageLevel,
+                                 QStringLiteral("PRIVATE_SENTINEL_CONTENT"), 7,
+                                 QStringLiteral("https://drive.proton.me/PRIVATE_SENTINEL_URL"));
+    }
 };
+
+namespace {
+QStringList *capturedMessages = nullptr;
+void captureQtMessage(QtMsgType, const QMessageLogContext &, const QString &message) {
+    if (capturedMessages) {
+        capturedMessages->append(message);
+    }
+}
+} // namespace
 
 class ExposedDriveView : public DriveView {
 public:
@@ -26,6 +46,8 @@ private slots:
     void popupKeepsTheSharedProfileAndCloses();
     void popupBlankIsOnlyTheFirstNavigation();
     void everyPageGuardsTopLevelNavigation();
+    void pageConsoleDoesNotLogContentOrSource();
+    void closingMainWindowOffersAChoiceForActiveDownload();
 };
 
 void DriveWindowTest::mainWindowUsesOwnedShell() {
@@ -79,6 +101,62 @@ void DriveWindowTest::everyPageGuardsTopLevelNavigation() {
     QVERIFY(popup.acceptNavigationRequest(trusted, QWebEnginePage::NavigationTypeOther, true));
     QVERIFY(!main.acceptNavigationRequest(local, QWebEnginePage::NavigationTypeOther, true));
     QVERIFY(!popup.acceptNavigationRequest(local, QWebEnginePage::NavigationTypeOther, true));
+}
+
+void DriveWindowTest::pageConsoleDoesNotLogContentOrSource() {
+    QTemporaryDir dir;
+    QVERIFY(dir.isValid());
+    BrowserSession session(profilePaths(dir.path() + "/data", dir.path() + "/cache"));
+    ExposedDrivePage page(session.profile(), false);
+    QStringList messages;
+    capturedMessages = &messages;
+    const QtMessageHandler previous = qInstallMessageHandler(captureQtMessage);
+    page.sendConsoleSentinel();
+    qInstallMessageHandler(previous);
+    capturedMessages = nullptr;
+    const QString joined = messages.join(QLatin1Char(' '));
+    QVERIFY(!joined.contains(QStringLiteral("PRIVATE_SENTINEL_CONTENT")));
+    QVERIFY(!joined.contains(QStringLiteral("PRIVATE_SENTINEL_URL")));
+}
+
+void DriveWindowTest::closingMainWindowOffersAChoiceForActiveDownload() {
+    QTemporaryDir dir;
+    QVERIFY(dir.isValid());
+    BrowserSession session(profilePaths(dir.filePath("data"), dir.filePath("cache")),
+                           dir.filePath("Downloads"));
+    DriveWindow *window = session.createWindow(false);
+    window->show();
+    QWebEnginePage page(session.profile());
+    QSignalSpy requests(session.profile(), &QWebEngineProfile::downloadRequested);
+    QSignalSpy loaded(&page, &QWebEnginePage::loadFinished);
+    page.setHtml(QStringLiteral("<a id='file' download='sample.txt' href='data:text/plain,hello%20Qt'>Save</a>"));
+    QTRY_VERIFY_WITH_TIMEOUT(!loaded.isEmpty(), 5000);
+    QVERIFY(loaded.first().first().toBool());
+    bool sawPrompt = false;
+    bool stayedOpen = false;
+    connect(session.profile(), &QWebEngineProfile::downloadRequested, &page, [&] {
+        QVERIFY(session.hasActiveDownloads());
+        QTimer timer;
+        QObject::connect(&timer, &QTimer::timeout, &timer, [&] {
+            if (auto *box = qobject_cast<QMessageBox *>(QApplication::activeModalWidget())) {
+                sawPrompt = true;
+                if (auto *button = box->button(QMessageBox::No)) {
+                    button->click();
+                    timer.stop();
+                }
+            }
+        });
+        timer.start(10);
+        stayedOpen = !window->close();
+        timer.stop();
+    });
+    page.runJavaScript(QStringLiteral("document.getElementById('file').click()"));
+    QTRY_VERIFY_WITH_TIMEOUT(!requests.isEmpty(), 5000);
+    QVERIFY(sawPrompt);
+    QVERIFY(stayedOpen);
+    QVERIFY(window->isVisible());
+    QTRY_VERIFY_WITH_TIMEOUT(!session.hasActiveDownloads(), 5000);
+    QVERIFY(window->close());
 }
 
 QTEST_MAIN(DriveWindowTest)

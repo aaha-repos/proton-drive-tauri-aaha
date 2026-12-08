@@ -8,10 +8,11 @@ if [[ -z "$candidate" || ! -f "$candidate" ]]; then
   exit 1
 fi
 
-mapfile -t identity < <(rpm -qp --qf '%{NAME}\n%{VERSION}\n%{ARCH}\n' "$candidate")
+mapfile -t identity < <(rpm -qp --qf '%{NAME}\n%{VERSION}\n%{RELEASE}\n%{ARCH}\n' "$candidate")
 if [[ ${identity[0]:-} != proton-drive-aaha-qt-preview ||
       ${identity[1]:-} != '3.0.0~preview' ||
-      ${identity[2]:-} != x86_64 ]]; then
+      ${identity[2]:-} != '1.fc45' ||
+      ${identity[3]:-} != x86_64 ]]; then
   printf 'Unexpected preview RPM identity\n' >&2
   exit 1
 fi
@@ -64,4 +65,4 @@ if [[ "$webengine_dependency" != true ]]; then
   exit 1
 fi
 
-printf 'Verified %s %s %s\n' "${identity[@]}"
+printf 'Verified %s %s %s %s\n' "${identity[@]}"

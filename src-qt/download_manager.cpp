@@ -41,6 +41,25 @@ DownloadManager::DownloadManager(QWebEngineProfile *profile, DesktopIntegration 
             &DownloadManager::handleDownload);
 }
 
+bool DownloadManager::hasActiveDownloads() const {
+    return !active_.isEmpty();
+}
+
+void DownloadManager::cancelActiveDownloads() {
+    const auto requests = active_.keys();
+    for (QWebEngineDownloadRequest *request : requests) {
+        auto it = active_.find(request);
+        if (it == active_.end()) {
+            continue;
+        }
+        const PendingDownload pending = it.value();
+        active_.erase(it);
+        reserved_.remove(pending.name);
+        request->cancel();
+        desktop_->notifyDownload(pending.path, false);
+    }
+}
+
 void DownloadManager::handleDownload(QWebEngineDownloadRequest *request) {
     const QString directory = downloadDirectory_;
     if (directory.isEmpty() || !QDir().mkpath(directory)) {
@@ -51,17 +70,33 @@ void DownloadManager::handleDownload(QWebEngineDownloadRequest *request) {
     const QString name = uniqueDownloadName(request->suggestedFileName(), QDir(directory), reserved_);
     const QString path = QDir(directory).filePath(name);
     reserved_.insert(name);
+    active_.insert(request, {name, path});
     request->setDownloadDirectory(directory);
     request->setDownloadFileName(name);
     connect(request, &QWebEngineDownloadRequest::isFinishedChanged, this,
             [this, request, name, path] {
-                if (!request->isFinished() || !reserved_.contains(name)) {
+                if (!request->isFinished()) {
                     return;
                 }
+                auto it = active_.find(request);
+                if (it == active_.end()) {
+                    return;
+                }
+                active_.erase(it);
                 reserved_.remove(name);
                 const bool success = request->state() == QWebEngineDownloadRequest::DownloadCompleted &&
                                      QFileInfo(path).isFile();
                 desktop_->notifyDownload(path, success);
             });
+    connect(request, &QObject::destroyed, this, [this, request] {
+        auto it = active_.find(request);
+        if (it == active_.end()) {
+            return;
+        }
+        const PendingDownload pending = it.value();
+        active_.erase(it);
+        reserved_.remove(pending.name);
+        desktop_->notifyDownload(pending.path, false);
+    });
     request->accept();
 }

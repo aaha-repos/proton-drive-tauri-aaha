@@ -27,6 +27,8 @@ public:
     ~BrowserSession() override;
     QWebEngineProfile *profile() const;
     DriveWindow *createWindow(bool popup = false);
+    bool hasActiveDownloads() const;
+    void cancelActiveDownloads();
 
 private:
     std::unique_ptr<QWebEngineProfile> profile_;

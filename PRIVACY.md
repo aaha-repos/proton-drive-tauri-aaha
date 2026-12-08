@@ -12,7 +12,7 @@ Those renderer facts apply to the Tauri edition only. They do not establish that
 
 ## Unreleased Qt preview
 
-The Qt preview uses Fedora's Chromium-based Qt WebEngine. Its RPM dynamically uses Fedora Qt packages; it does not install Google Chrome or a separate Chrome updater. The wrapper leaves browser push disabled; [Qt documents](https://doc.qt.io/qt-6.11/qwebengineprofile.html) that enabling push would route messages through Google Firebase Cloud Messaging. Site permission requests and JavaScript file-system access are denied by default. Proton pages have no AAHA JavaScript-to-native bridge.
+The Qt preview uses Fedora's Chromium-based Qt WebEngine. Its RPM dynamically uses Fedora Qt packages; it does not install Google Chrome or a separate Chrome updater. The wrapper leaves browser push disabled; [Qt documents](https://doc.qt.io/qt-6.11/qwebengineprofile.html) that enabling push would route messages through Google Firebase Cloud Messaging. Site permission requests and JavaScript file-system access are denied by default. Proton pages have no AAHA JavaScript-to-native bridge. The wrapper discards page JavaScript console messages and source URLs instead of sending them to local logs.
 
 The Qt profile uses explicit XDG paths, normally `~/.local/share/aaha/proton-drive-qt/storage/` and `~/.cache/aaha/proton-drive-qt/cache/`. It stores cookies, including session cookies, on disk to support the requested sign-in persistence across full restarts. The preview does not read, copy or delete the Tauri profile. Downloads go to the user's Downloads folder; local desktop notices can display the downloaded filename, and “Show in folder” asks the desktop file manager to reveal it. External web and mail links go to the system handler.
 

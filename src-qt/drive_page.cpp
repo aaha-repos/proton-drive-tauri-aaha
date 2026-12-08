@@ -39,3 +39,12 @@ bool DrivePage::acceptNavigationRequest(const QUrl &url, NavigationType, bool is
     emit topLevelNavigationRejected();
     return false;
 }
+
+void DrivePage::javaScriptConsoleMessage(JavaScriptConsoleMessageLevel level,
+                                         const QString &message, int lineNumber,
+                                         const QString &sourceID) {
+    Q_UNUSED(level)
+    Q_UNUSED(message)
+    Q_UNUSED(lineNumber)
+    Q_UNUSED(sourceID)
+}

@@ -66,3 +66,11 @@ DriveWindow *BrowserSession::createWindow(bool popup) {
     windows_.append(window);
     return window;
 }
+
+bool BrowserSession::hasActiveDownloads() const {
+    return downloads_->hasActiveDownloads();
+}
+
+void BrowserSession::cancelActiveDownloads() {
+    downloads_->cancelActiveDownloads();
+}

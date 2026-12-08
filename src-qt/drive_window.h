@@ -5,6 +5,7 @@
 
 class BrowserSession;
 class DrivePage;
+class QCloseEvent;
 
 class DriveView : public QWebEngineView {
 public:
@@ -25,7 +26,12 @@ public:
     DriveView *view() const;
     DrivePage *page() const;
 
+protected:
+    void closeEvent(QCloseEvent *event) override;
+
 private:
+    BrowserSession *session_;
+    bool popup_;
     DriveView *view_;
     DrivePage *page_;
 };

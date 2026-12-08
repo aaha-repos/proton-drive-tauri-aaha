@@ -10,6 +10,9 @@ Last updated: 2026-12-08
 - Added guarded Proton navigation and related popup windows, explicit
   default-deny permissions, single-instance focus and collision-safe downloads
   with local desktop notices.
+- Prevented web-page console messages from entering local logs. Closing the
+  main window during a download now asks whether to keep downloading or cancel
+  and close.
 - Added exact-revision Fedora RPM build and verification scripts. The local
   preview artifact is unsigned and awaits the owner's physical KDE acceptance;
   it has not been published as a release or COPR package.
