@@ -6,7 +6,7 @@ set(CMAKE_CXX_STANDARD_REQUIRED ON)
 set(CMAKE_AUTOMOC ON)
 
 include(CTest)
-find_package(Qt6 6.11 REQUIRED COMPONENTS Core Network Test Widgets WebEngineCore WebEngineWidgets)
+find_package(Qt6 6.11 REQUIRED COMPONENTS Core DBus Network Test Widgets WebEngineCore WebEngineWidgets)
 
 add_library(proton_drive_qt_core STATIC
   src-qt/navigation_policy.cpp
@@ -14,10 +14,12 @@ add_library(proton_drive_qt_core STATIC
   src-qt/single_instance.cpp src-qt/single_instance.h
   src-qt/drive_page.cpp src-qt/drive_page.h
   src-qt/drive_window.cpp src-qt/drive_window.h
+  src-qt/download_manager.cpp src-qt/download_manager.h
+  src-qt/desktop_integration.cpp src-qt/desktop_integration.h
 )
 target_include_directories(proton_drive_qt_core PUBLIC src-qt)
 target_link_libraries(proton_drive_qt_core PUBLIC
-  Qt6::Core Qt6::Network Qt6::Widgets Qt6::WebEngineCore Qt6::WebEngineWidgets)
+  Qt6::Core Qt6::DBus Qt6::Network Qt6::Widgets Qt6::WebEngineCore Qt6::WebEngineWidgets)
 
 add_executable(proton-drive-aaha-qt-preview src-qt/main.cpp)
 target_link_libraries(proton-drive-aaha-qt-preview PRIVATE proton_drive_qt_core)
@@ -43,4 +45,9 @@ if(BUILD_TESTING)
   target_link_libraries(test_drive_window PRIVATE proton_drive_qt_core Qt6::Test)
   add_test(NAME drive_window COMMAND test_drive_window)
   set_tests_properties(drive_window PROPERTIES ENVIRONMENT "QT_QPA_PLATFORM=offscreen")
+
+  add_executable(test_download_manager tests/qt/test_download_manager.cpp)
+  target_link_libraries(test_download_manager PRIVATE proton_drive_qt_core Qt6::Test)
+  add_test(NAME download_manager COMMAND test_download_manager)
+  set_tests_properties(download_manager PROPERTIES ENVIRONMENT "QT_QPA_PLATFORM=offscreen")
 endif()

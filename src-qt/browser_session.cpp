@@ -1,8 +1,11 @@
 #include "browser_session.h"
+#include "desktop_integration.h"
+#include "download_manager.h"
 #include "drive_window.h"
 
 #include <QDir>
 #include <QFile>
+#include <QStatusBar>
 #include <QWebEngineProfile>
 
 #include <stdexcept>
@@ -24,7 +27,7 @@ ProfilePaths profilePaths(const QString &genericData, const QString &genericCach
     };
 }
 
-BrowserSession::BrowserSession(ProfilePaths paths, QObject *parent)
+BrowserSession::BrowserSession(ProfilePaths paths, QString downloadDirectory, QObject *parent)
     : QObject(parent),
       profile_(std::make_unique<QWebEngineProfile>(QStringLiteral("aaha-proton-drive-qt"))) {
     preparePrivateDirectory(paths.storage);
@@ -35,6 +38,17 @@ BrowserSession::BrowserSession(ProfilePaths paths, QObject *parent)
     profile_->setPersistentCookiesPolicy(QWebEngineProfile::ForcePersistentCookies);
     profile_->setPersistentPermissionsPolicy(QWebEngineProfile::PersistentPermissionsPolicy::AskEveryTime);
     profile_->setPushServiceEnabled(false);
+    desktop_ = std::make_unique<DesktopIntegration>();
+    downloads_ = std::make_unique<DownloadManager>(profile_.get(), desktop_.get(),
+                                                    std::move(downloadDirectory));
+    connect(desktop_.get(), &DesktopIntegration::fallbackNotice, this,
+            [this](const QString &message) {
+                for (const QPointer<DriveWindow> &window : std::as_const(windows_)) {
+                    if (window) {
+                        window->statusBar()->showMessage(message, 8000);
+                    }
+                }
+            });
 }
 
 BrowserSession::~BrowserSession() {

@@ -9,6 +9,8 @@
 
 class QWebEngineProfile;
 class DriveWindow;
+class DesktopIntegration;
+class DownloadManager;
 
 struct ProfilePaths {
     QString storage;
@@ -21,12 +23,14 @@ class BrowserSession : public QObject {
     Q_OBJECT
 
 public:
-    explicit BrowserSession(ProfilePaths paths, QObject *parent = nullptr);
+    explicit BrowserSession(ProfilePaths paths, QString downloadDirectory = {}, QObject *parent = nullptr);
     ~BrowserSession() override;
     QWebEngineProfile *profile() const;
     DriveWindow *createWindow(bool popup = false);
 
 private:
     std::unique_ptr<QWebEngineProfile> profile_;
+    std::unique_ptr<DesktopIntegration> desktop_;
+    std::unique_ptr<DownloadManager> downloads_;
     QList<QPointer<DriveWindow>> windows_;
 };
