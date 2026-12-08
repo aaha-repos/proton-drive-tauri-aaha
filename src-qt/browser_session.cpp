@@ -1,0 +1,43 @@
+#include "browser_session.h"
+
+#include <QDir>
+#include <QFile>
+#include <QWebEngineProfile>
+
+#include <stdexcept>
+
+namespace {
+void preparePrivateDirectory(const QString &path) {
+    const auto privatePermissions = QFile::ReadOwner | QFile::WriteOwner | QFile::ExeOwner |
+                                    QFile::ReadUser | QFile::WriteUser | QFile::ExeUser;
+    if (!QDir().mkpath(path) || !QFile::setPermissions(path, privatePermissions)) {
+        throw std::runtime_error("Could not prepare private Qt profile directory");
+    }
+}
+} // namespace
+
+ProfilePaths profilePaths(const QString &genericData, const QString &genericCache) {
+    return {
+        QDir(genericData).filePath(QStringLiteral("aaha/proton-drive-qt/storage")),
+        QDir(genericCache).filePath(QStringLiteral("aaha/proton-drive-qt/cache")),
+    };
+}
+
+BrowserSession::BrowserSession(ProfilePaths paths, QObject *parent)
+    : QObject(parent),
+      profile_(std::make_unique<QWebEngineProfile>(QStringLiteral("aaha-proton-drive-qt"))) {
+    preparePrivateDirectory(paths.storage);
+    preparePrivateDirectory(paths.cache);
+    profile_->setPersistentStoragePath(paths.storage);
+    profile_->setCachePath(paths.cache);
+    profile_->setHttpCacheType(QWebEngineProfile::DiskHttpCache);
+    profile_->setPersistentCookiesPolicy(QWebEngineProfile::ForcePersistentCookies);
+    profile_->setPersistentPermissionsPolicy(QWebEngineProfile::PersistentPermissionsPolicy::AskEveryTime);
+    profile_->setPushServiceEnabled(false);
+}
+
+BrowserSession::~BrowserSession() = default;
+
+QWebEngineProfile *BrowserSession::profile() const {
+    return profile_.get();
+}
