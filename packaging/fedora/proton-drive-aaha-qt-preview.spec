@@ -38,3 +38,7 @@ desktop-file-validate packaging/fedora/proton-drive-aaha-qt-preview.desktop
 %{_bindir}/proton-drive-aaha-qt-preview
 %{_datadir}/applications/proton-drive-aaha-qt-preview.desktop
 %{_datadir}/icons/hicolor/scalable/apps/proton-drive-aaha-qt-preview.svg
+
+%changelog
+* Tue Dec 08 2026 Codex <codex@openai.com> - 3.0.0~preview-1
+- Initial isolated Qt preview package
