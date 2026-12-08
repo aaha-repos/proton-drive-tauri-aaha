@@ -1,0 +1,40 @@
+# SPDX-License-Identifier: Apache-2.0
+Name:           proton-drive-aaha-qt-preview
+Version:        3.0.0~preview
+Release:        1%{?dist}
+Summary:        Unofficial Qt preview for Proton Drive on Fedora KDE
+License:        Apache-2.0
+URL:            https://github.com/aaha-repos/proton-drive-tauri-aaha
+Source0:        %{name}-%{version}.tar.gz
+
+BuildRequires:  cmake
+BuildRequires:  gcc-c++
+BuildRequires:  ninja-build
+BuildRequires:  desktop-file-utils
+BuildRequires:  qt6-qtbase-devel >= 6.11
+BuildRequires:  qt6-qtwebengine-devel >= 6.11
+
+%description
+This unofficial AAHA Qt preview opens Proton Drive's hosted web app in a
+dedicated Qt WebEngine window. It does not provide native file sync.
+
+%prep
+%autosetup
+
+%build
+%cmake -G Ninja -DBUILD_TESTING=ON
+%cmake_build
+
+%check
+%ctest
+desktop-file-validate packaging/fedora/proton-drive-aaha-qt-preview.desktop
+
+%install
+%cmake_install
+
+%files
+%license LICENSE
+%doc README.md PRIVACY.md NOTICE
+%{_bindir}/proton-drive-aaha-qt-preview
+%{_datadir}/applications/proton-drive-aaha-qt-preview.desktop
+%{_datadir}/icons/hicolor/scalable/apps/proton-drive-aaha-qt-preview.svg

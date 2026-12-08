@@ -6,6 +6,7 @@ set(CMAKE_CXX_STANDARD_REQUIRED ON)
 set(CMAKE_AUTOMOC ON)
 
 include(CTest)
+include(GNUInstallDirs)
 find_package(Qt6 6.11 REQUIRED COMPONENTS Core DBus Network Test Widgets WebEngineCore WebEngineWidgets)
 
 add_library(proton_drive_qt_core STATIC
@@ -23,6 +24,12 @@ target_link_libraries(proton_drive_qt_core PUBLIC
 
 add_executable(proton-drive-aaha-qt-preview src-qt/main.cpp)
 target_link_libraries(proton-drive-aaha-qt-preview PRIVATE proton_drive_qt_core)
+install(TARGETS proton-drive-aaha-qt-preview RUNTIME DESTINATION ${CMAKE_INSTALL_BINDIR})
+install(FILES packaging/fedora/proton-drive-aaha-qt-preview.desktop
+        DESTINATION ${CMAKE_INSTALL_DATAROOTDIR}/applications)
+install(FILES assets/qt/aaha-drive.svg
+        DESTINATION ${CMAKE_INSTALL_DATAROOTDIR}/icons/hicolor/scalable/apps
+        RENAME proton-drive-aaha-qt-preview.svg)
 
 if(BUILD_TESTING)
   add_executable(test_navigation_policy tests/qt/test_navigation_policy.cpp)
