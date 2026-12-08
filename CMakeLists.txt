@@ -6,26 +6,41 @@ set(CMAKE_CXX_STANDARD_REQUIRED ON)
 set(CMAKE_AUTOMOC ON)
 
 include(CTest)
-find_package(Qt6 6.11 REQUIRED COMPONENTS Core Network Test Widgets WebEngineCore)
+find_package(Qt6 6.11 REQUIRED COMPONENTS Core Network Test Widgets WebEngineCore WebEngineWidgets)
+
+add_library(proton_drive_qt_core STATIC
+  src-qt/navigation_policy.cpp
+  src-qt/browser_session.cpp src-qt/browser_session.h
+  src-qt/single_instance.cpp src-qt/single_instance.h
+  src-qt/drive_page.cpp src-qt/drive_page.h
+  src-qt/drive_window.cpp src-qt/drive_window.h
+)
+target_include_directories(proton_drive_qt_core PUBLIC src-qt)
+target_link_libraries(proton_drive_qt_core PUBLIC
+  Qt6::Core Qt6::Network Qt6::Widgets Qt6::WebEngineCore Qt6::WebEngineWidgets)
+
+add_executable(proton-drive-aaha-qt-preview src-qt/main.cpp)
+target_link_libraries(proton-drive-aaha-qt-preview PRIVATE proton_drive_qt_core)
 
 if(BUILD_TESTING)
-  add_executable(test_navigation_policy tests/qt/test_navigation_policy.cpp src-qt/navigation_policy.cpp)
-  target_include_directories(test_navigation_policy PRIVATE src-qt)
-  target_link_libraries(test_navigation_policy PRIVATE Qt6::Core Qt6::Test)
+  add_executable(test_navigation_policy tests/qt/test_navigation_policy.cpp)
+  target_link_libraries(test_navigation_policy PRIVATE proton_drive_qt_core Qt6::Test)
   add_test(NAME navigation_policy COMMAND test_navigation_policy)
 
-  add_executable(test_browser_session tests/qt/test_browser_session.cpp src-qt/browser_session.cpp src-qt/browser_session.h)
-  target_include_directories(test_browser_session PRIVATE src-qt)
-  target_link_libraries(test_browser_session PRIVATE Qt6::Core Qt6::Test Qt6::Widgets Qt6::WebEngineCore)
+  add_executable(test_browser_session tests/qt/test_browser_session.cpp)
+  target_link_libraries(test_browser_session PRIVATE proton_drive_qt_core Qt6::Test)
   add_test(NAME browser_session COMMAND test_browser_session)
   set_tests_properties(browser_session PROPERTIES ENVIRONMENT "QT_QPA_PLATFORM=offscreen")
 
-  add_executable(test_single_instance tests/qt/test_single_instance.cpp src-qt/single_instance.cpp src-qt/single_instance.h)
-  target_include_directories(test_single_instance PRIVATE src-qt)
-  target_link_libraries(test_single_instance PRIVATE Qt6::Core Qt6::Network Qt6::Test)
-  add_executable(single_instance_probe tests/qt/single_instance_probe.cpp src-qt/single_instance.cpp src-qt/single_instance.h)
-  target_include_directories(single_instance_probe PRIVATE src-qt)
-  target_link_libraries(single_instance_probe PRIVATE Qt6::Core Qt6::Network)
+  add_executable(test_single_instance tests/qt/test_single_instance.cpp)
+  target_link_libraries(test_single_instance PRIVATE proton_drive_qt_core Qt6::Test)
+  add_executable(single_instance_probe tests/qt/single_instance_probe.cpp)
+  target_link_libraries(single_instance_probe PRIVATE proton_drive_qt_core)
   add_dependencies(test_single_instance single_instance_probe)
   add_test(NAME single_instance COMMAND test_single_instance)
+
+  add_executable(test_drive_window tests/qt/test_drive_window.cpp)
+  target_link_libraries(test_drive_window PRIVATE proton_drive_qt_core Qt6::Test)
+  add_test(NAME drive_window COMMAND test_drive_window)
+  set_tests_properties(drive_window PROPERTIES ENVIRONMENT "QT_QPA_PLATFORM=offscreen")
 endif()

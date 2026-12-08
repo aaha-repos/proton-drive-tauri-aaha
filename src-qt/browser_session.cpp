@@ -1,4 +1,5 @@
 #include "browser_session.h"
+#include "drive_window.h"
 
 #include <QDir>
 #include <QFile>
@@ -36,8 +37,18 @@ BrowserSession::BrowserSession(ProfilePaths paths, QObject *parent)
     profile_->setPushServiceEnabled(false);
 }
 
-BrowserSession::~BrowserSession() = default;
+BrowserSession::~BrowserSession() {
+    for (const QPointer<DriveWindow> &window : std::as_const(windows_)) {
+        delete window;
+    }
+}
 
 QWebEngineProfile *BrowserSession::profile() const {
     return profile_.get();
+}
+
+DriveWindow *BrowserSession::createWindow(bool popup) {
+    auto *window = new DriveWindow(this, popup);
+    windows_.append(window);
+    return window;
 }
