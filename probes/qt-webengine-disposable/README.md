@@ -2,35 +2,39 @@
 
 This is an **app-specific, disposable engine check** for Proton Drive for Linux — AAHA (Tauri edition). It tests whether Proton Drive's current web Docs and Sheets workflows work in Fedora's Qt WebEngine Simple Browser. It does not change the shipped Tauri/WebKit app, propose a maintained Qt replacement, or establish release readiness. Only the owner can complete the authenticated test. Do not enter Proton credentials in this repository, a bug report, a terminal transcript, or an agent chat.
 
-Simple Browser is a general browser with unrestricted navigation and tabs/windows. Its packaged sample source enables plugins, screen capture, and local-content remote access. It does not reproduce the Tauri app's Proton-only navigation policy or establish equivalent wrapper security. A pass here establishes Qt WebEngine flow feasibility on the tested host; any maintained AAHA wrapper still needs its own policy and security validation. [Qt Simple Browser](https://doc.qt.io/qt-6.11/qtwebengine-webenginewidgets-simplebrowser-example.html), [current Tauri policy](../../src-tauri/src/policy.rs).
+Simple Browser is a general browser with unrestricted navigation and tabs/windows. Its packaged sample source enables plugins, screen capture, and local-content remote access. It does not reproduce the Tauri app's Proton-only navigation policy or establish equivalent wrapper security. A pass here establishes Qt WebEngine flow feasibility on the tested host; any maintained AAHA wrapper still needs its own policy and security validation. [Qt Simple Browser](https://doc.qt.io/qt-6.11/qtwebengine-webenginewidgets-simplebrowser-example.html), [current Tauri policy](https://github.com/aaha-repos/proton-drive-tauri-aaha/blob/38aa664de51396e19cd38dc4a9a93f70a4421f06/src-tauri/src/policy.rs).
 
 ## Evidence and test boundary
 
-- The selected Fedora 45 x86_64 artifact is `qt6-qtwebengine-examples-6.11.2-4.fc45.x86_64.rpm`. [Fedora's package page](https://packages.fedoraproject.org/pkgs/qt6-qtwebengine/qt6-qtwebengine-examples/fedora-45.html) lists the Simple Browser executable and its source. The downloaded RPM at `/home/aiowner/.cache/aaha-proton-qt-probe/rpms/qt6-qtwebengine-examples-6.11.2-4.fc45.x86_64.rpm` was checked locally: SHA-256 `2874b5fba7b13f254da850c9ae0409f38098193105f8a9983b595e7e34282882`; `rpm -Kv` reported the OpenPGP header signature, header SHA-256 digest, and payload SHA-256 digest all `OK`. [RPM documents signature verification](https://rpm.org/docs/6.1.x/man/rpmkeys.8).
+- The development host reviewed Fedora 45 x86_64 `qt6-qtwebengine-examples-6.11.2-4.fc45.x86_64.rpm`. [Fedora's package page](https://packages.fedoraproject.org/pkgs/qt6-qtwebengine/qt6-qtwebengine-examples/fedora-45.html) lists the Simple Browser executable and its source. The RPM's local SHA-256 was `2874b5fba7b13f254da850c9ae0409f38098193105f8a9983b595e7e34282882`; `rpm -Kv` reported its OpenPGP header signature and header/payload SHA-256 digests `OK`. This evidence identifies the development host's package, not the package installed on the owner's separate host. [RPM signature verification](https://rpm.org/docs/6.1.x/man/rpmkeys.8)
 - The packaged `browser.cpp` creates a named `QWebEngineProfile` (`simplebrowser.` plus the Chromium version); `webview.cpp` routes new-tab requests to `createTab()`. Qt's [Simple Browser walkthrough](https://doc.qt.io/qt-6.11/qtwebengine-webenginewidgets-simplebrowser-example.html) describes both mechanisms. A named profile can keep persistent browser data; an off-the-record profile cannot. [QWebEngineProfile reference](https://doc.qt.io/qt-6.11/qwebengineprofile.html)
 - Proton says its Drive web app requires a Proton Account sign-in and is available on Proton Free. Drive's **New → New document** and **New → New spreadsheet** actions launch the editors; Sheets opens a new tab. [Drive setup](https://proton.me/support/set-up-proton-drive), [Docs creation](https://proton.me/support/drive-create-edit-docs), [Sheets creation](https://proton.me/support/sheets-create)
 - Proton says Docs and Sheets save changes automatically. Docs shows a **Saved** indicator next to the filename; both editors have version history inside the editor. [Autosave and version history](https://proton.me/support/version-history), [Docs Saved indicator](https://proton.me/support/drive-collaborate-in-docs)
 - Proton's [recommended-browser article](https://proton.me/support/recommended-browsers) describes **Proton Mail**, not a Docs/Sheets Qt WebEngine support guarantee. Proton's [web sign-in troubleshooting](https://proton.me/support/common-login-problems) says JavaScript, session storage, and cookies must be enabled. Actual compatibility here remains to be measured.
 
-An anonymous offscreen preflight kept Simple Browser alive for eight seconds and created profile directories, but emitted GPU context-loss errors. The launcher passed `bash -n`; a separate offscreen check confirmed that a second first-run attempt refuses the existing profile and `--resume` reuses it. None of these checks established that the Drive page loaded, that sign-in works, or that either editor works. Use an interactive Fedora 45 desktop session for the owner test below.
+On the development host, an anonymous offscreen preflight kept Simple Browser alive for eight seconds and created profile directories, but emitted GPU context-loss errors. The launcher passed `bash -n`; a separate offscreen check confirmed that a second first-run attempt refuses the existing profile and `--resume` reuses it. None of these checks established that the Drive page loaded, that sign-in works, or that either editor works. No account test has run on the owner's separate host.
 
-## Verify and launch the reviewed artifact
+## Transfer and launch on the owner's Fedora 45 x86_64 host
 
-Use the exact RPM above. The following commands inspect the local artifact; they do not install it:
+Transfer this README and `run-simplebrowser.sh` together to the separate host. The owner reports that `qt6-qtwebengine-examples` is already installed there, so the development host's RPM and extracted binary are not needed. The owner reported `qt6-qtbase-6.11.2-3.fc45.x86_64`, `qt6-qtwebengine-6.11.2-4.fc45.x86_64`, and `qt6-qtwebengine-examples-6.11.2-4.fc45.x86_64`, matching the development host's reviewed package versions. Recheck them at test time before signing in:
 
 ```bash
-rpm_file=/home/aiowner/.cache/aaha-proton-qt-probe/rpms/qt6-qtwebengine-examples-6.11.2-4.fc45.x86_64.rpm
-printf '%s  %s\n' '2874b5fba7b13f254da850c9ae0409f38098193105f8a9983b595e7e34282882' "$rpm_file" | sha256sum --check
-rpm -Kv "$rpm_file"
-rpm -qlp "$rpm_file" | rg '/simplebrowser/(bin/simplebrowser|browser.cpp|webview.cpp)$'
+cat /etc/fedora-release
+uname -m
+rpm -q qt6-qtbase qt6-qtwebengine qt6-qtwebengine-examples
+rpm -V qt6-qtwebengine-examples
+rpm -ql qt6-qtwebengine-examples | grep '/webenginewidgets/simplebrowser/bin/simplebrowser$'
 ```
 
-Choose one launch route on the Fedora 45 x86_64 test host. Before the first run, confirm `~/.local/share/aaha-proton-drive-qt-validation` is absent; the launcher refuses to reuse an existing profile at startup. If it exists, inspect it and finish or clean up that earlier session before starting a fresh validation.
+`rpm -V` should print nothing for an unmodified installed package; a mismatch needs review before the signed-in test. If the Qt package versions have changed, pause for a source recheck. Check the transferred script's SHA-256 against the digest in the [strategy validation ticket](https://github.com/aaha-repos/aaha-strategy/issues/16), and run `bash -n ./run-simplebrowser.sh`. Check that `~/.local/share/aaha-proton-drive-qt-validation` is absent before the first run. If it exists, inspect it and finish or clean up that earlier session before starting a fresh validation.
 
-1. **Install through Fedora's package manager:** First run `rpm -q qt6-qtwebengine`; this host currently has `qt6-qtwebengine-6.11.2-4.fc45.x86_64`. Then run `sudo dnf install /home/aiowner/.cache/aaha-proton-qt-probe/rpms/qt6-qtwebengine-examples-6.11.2-4.fc45.x86_64.rpm` and inspect DNF's proposed transaction before approving it. Stop if it would downgrade or otherwise change the reviewed Qt WebEngine runtime. DNF resolves the example package's dependencies; the [DNF5 install reference](https://dnf5.readthedocs.io/en/latest/commands/install.8.html) documents local RPM installation. Once installed, run `./run-simplebrowser.sh` from this directory.
-2. **Use the already extracted package without installing the example RPM:** run `./run-simplebrowser.sh /home/aiowner/.cache/aaha-proton-qt-probe/extracted/usr/lib64/qt6/examples/webenginewidgets/simplebrowser/bin/simplebrowser`. The extracted binary's local SHA-256 is `c2f20575f9507ad6db91e48db0798fbd6b1bf912d57224ff41ff5db56b7b4ff4`. This route still needs compatible Qt runtime libraries on the host. [RPM's `rpm2cpio` documentation](https://ftp.rpm.org/max-rpm/s1-rpm-miscellania-rpm2cpio.html) explains package extraction.
+From a terminal in the owner's normal Fedora KDE graphical session, as that owner account, enter the directory containing the two transferred files and launch the installed Simple Browser. Do not use a headless or SSH session for the compatibility result:
 
-`run-simplebrowser.sh` opens `https://drive.proton.me` and confines XDG config, data, cache, and state to `$HOME/.local/share/aaha-proton-drive-qt-validation`. For the full-restart check, run the same command with `--resume` immediately after the script name, reusing **the same directory and binary version**. The script does not sign in, automate web interactions, or remove the profile. Review the printed profile path before testing.
+```bash
+bash ./run-simplebrowser.sh
+```
+
+The launcher locates Simple Browser in the installed Fedora package, opens `https://drive.proton.me`, and confines XDG config, data, cache, and state to `$HOME/.local/share/aaha-proton-drive-qt-validation`. For the full-restart check, run `bash ./run-simplebrowser.sh --resume` from the same directory, reusing **the same profile and binary version**. The script does not sign in, automate web interactions, or remove the profile. Review the printed profile path before testing.
 
 ## Owner-only interactive test
 
@@ -47,7 +51,7 @@ Use an account the owner is authorized to use and harmless synthetic Doc/Sheet n
 ```text
 Date / Fedora release / architecture:
 Qt base / WebEngine / examples package versions:
-Launch route: installed RPM | extracted binary
+Installed Simple Browser path:
 Interactive Drive page rendered: pass | fail | not tested
 Owner sign-in: pass | fail | not tested
 Docs open: pass | fail | not tested
@@ -68,6 +72,6 @@ Cleanup completed: yes | no
 
 ## Manual cleanup
 
-Before deleting local data, the owner should sign out in Proton and select **Delete recovery-related information** in the sign-out dialog. Proton says this removes the trusted-device recovery file for that browser. [Device data backup removal](https://proton.me/support/device-data-recovery) Then fully exit Simple Browser. In Dolphin, show hidden files, inspect the exact path printed by the runner, and move only `~/.local/share/aaha-proton-drive-qt-validation` to Trash. Inspect that Trash entry before emptying it if permanent removal is intended. The owner may also delete the synthetic Doc and Sheet in Drive. If the example RPM was installed only for this test, the owner may remove `qt6-qtwebengine-examples` with DNF; leave the other Qt packages to normal package management. The cached RPM and extracted package under `/home/aiowner/.cache/aaha-proton-qt-probe/` may be deleted after the result is recorded.
+Before deleting local data, the owner should sign out in Proton and select **Delete recovery-related information** in the sign-out dialog. Proton says this removes the trusted-device recovery file for that browser. [Device data backup removal](https://proton.me/support/device-data-recovery) Then fully exit Simple Browser. In Dolphin, show hidden files, inspect the exact path printed by the runner, and move only `~/.local/share/aaha-proton-drive-qt-validation` to Trash. Inspect that Trash entry before emptying it if permanent removal is intended. The owner may also delete the synthetic Doc and Sheet in Drive. The already installed Fedora examples package can remain under normal package management.
 
 No account step or cleanup is automated by this probe. A positive result is evidence for this exact Fedora/Qt/proton web flow at test time, not a support commitment from Proton or a decision to replace the Tauri implementation.

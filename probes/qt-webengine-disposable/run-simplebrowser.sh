@@ -13,10 +13,15 @@ if (( $# > 1 )); then
     exit 2
 fi
 
-browser_bin=${1:-/usr/lib64/qt6/examples/webenginewidgets/simplebrowser/bin/simplebrowser}
+browser_bin=${1:-}
+if [[ -z "$browser_bin" ]]; then
+    browser_bin=$(rpm -ql qt6-qtwebengine-examples 2>/dev/null \
+        | awk '/\/webenginewidgets\/simplebrowser\/bin\/simplebrowser$/ && !found { found=$0 }
+               END { if (found) print found }') || browser_bin=
+fi
 if [[ ! -x "$browser_bin" ]]; then
-    printf 'Qt Simple Browser is unavailable at %s\n' "$browser_bin" >&2
-    printf 'Install the reviewed Fedora qt6-qtwebengine-examples RPM or pass an extracted binary path.\n' >&2
+    printf 'Qt Simple Browser was not found in qt6-qtwebengine-examples.\n' >&2
+    printf 'Inspect the installed package with: rpm -ql qt6-qtwebengine-examples\n' >&2
     exit 1
 fi
 
