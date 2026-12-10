@@ -21,7 +21,6 @@ QWebEngineView *DriveView::createWindow(QWebEnginePage::WebWindowType type) {
 DriveWindow::DriveWindow(BrowserSession *session, bool popup, QWidget *parent)
     : QMainWindow(parent),
       session_(session),
-      popup_(popup),
       view_(new DriveView(session, this)),
       page_(new DrivePage(session->profile(), popup, view_)) {
     setWindowTitle(QStringLiteral("Proton Drive"));
@@ -54,16 +53,23 @@ DrivePage *DriveWindow::page() const {
 }
 
 void DriveWindow::closeEvent(QCloseEvent *event) {
-    if (!popup_ && session_->hasActiveDownloads()) {
+    // Proton can prepare a transfer in-page before Qt emits downloadRequested.
+    if (session_->isLastVisibleWindow(this)) {
+        const bool activeDownload = session_->hasActiveDownloads();
         const auto answer = QMessageBox::question(
-            this, QStringLiteral("Download in progress"),
-            QStringLiteral("Downloads are still in progress. Cancel them and close?"),
+            this, activeDownload ? QStringLiteral("Download in progress")
+                                 : QStringLiteral("Close Proton Drive?"),
+            activeDownload
+                ? QStringLiteral("Downloads are still in progress. Cancel them and close?")
+                : QStringLiteral("Closing the last Proton Drive window may interrupt in-progress transfers or unsaved changes. Close anyway?"),
             QMessageBox::Yes | QMessageBox::No, QMessageBox::No);
         if (answer != QMessageBox::Yes) {
             event->ignore();
             return;
         }
-        session_->cancelActiveDownloads();
+        if (activeDownload) {
+            session_->cancelActiveDownloads();
+        }
     }
     QMainWindow::closeEvent(event);
 }

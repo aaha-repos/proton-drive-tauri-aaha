@@ -71,6 +71,18 @@ bool BrowserSession::hasActiveDownloads() const {
     return downloads_->hasActiveDownloads();
 }
 
+bool BrowserSession::isLastVisibleWindow(const DriveWindow *closing) const {
+    if (!closing || !closing->isVisible()) {
+        return false;
+    }
+    for (const QPointer<DriveWindow> &window : windows_) {
+        if (window && window != closing && window->isVisible()) {
+            return false;
+        }
+    }
+    return true;
+}
+
 void BrowserSession::cancelActiveDownloads() {
     downloads_->cancelActiveDownloads();
 }

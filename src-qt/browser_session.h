@@ -28,6 +28,7 @@ public:
     QWebEngineProfile *profile() const;
     DriveWindow *createWindow(bool popup = false);
     bool hasActiveDownloads() const;
+    bool isLastVisibleWindow(const DriveWindow *closing) const;
     void cancelActiveDownloads();
 
 private:

@@ -31,7 +31,6 @@ protected:
 
 private:
     BrowserSession *session_;
-    bool popup_;
     DriveView *view_;
     DrivePage *page_;
 };

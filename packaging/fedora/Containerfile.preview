@@ -3,5 +3,5 @@ FROM registry.fedoraproject.org/fedora:45@sha256:fbd187fe2847cc3e73d11ef1eb942a6
 
 RUN dnf install -y --setopt=install_weak_deps=False \
       rpm-build cmake gcc-c++ ninja-build desktop-file-utils \
-      qt6-qtbase-devel qt6-qtwebengine-devel \
+      qt6-qtbase-devel-6.11.2-4.fc45 qt6-qtwebengine-devel-6.11.2-4.fc45 \
     && dnf clean all
