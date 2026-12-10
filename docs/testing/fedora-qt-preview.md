@@ -21,7 +21,7 @@ rpm -q qt6-qtbase qt6-qtwebengine
 sha256sum ./proton-drive-aaha-qt-preview-3.0.0~preview-1.fc45.x86_64.rpm
 ```
 
-For this qualification, expect Fedora 45, `x86_64`, a KDE Plasma **Wayland** session, and the Qt base/WebEngine versions given for your host (`6.11.2-3.fc45` and `6.11.2-4.fc45`). Compare the entire 64-character SHA256 value with the value supplied for the exact RPM. Stop if it differs. Record the Git revision supplied with the artifact.
+For this qualification, expect Fedora 45, `x86_64`, a KDE Plasma **Wayland** session, and the package versions you reported: `qt6-qtbase-6.11.2-4.fc45.x86_64` and `qt6-qtwebengine-6.11.2-4.fc45.x86_64`. The preview RPM requires Qt 6.11 library symbols; it does not pin the earlier Qt base release. Compare the entire 64-character SHA256 value with the value supplied for the exact RPM. Stop if it differs. Record the Git revision supplied with the artifact.
 
 Inspect its package identity and file paths:
 
