@@ -10,12 +10,13 @@ An unofficial desktop shell for [Proton Drive](https://drive.proton.me/) by Adam
 | --- | --- | --- | --- |
 | Tauri v2.0.1 | Current public release | Fedora WebKitGTK | `proton-drive-aaha` |
 | Qt v3.0.0 preview | Private owner test; not released | Fedora Qt WebEngine (Chromium based) | `proton-drive-aaha-qt-preview` |
+| Qt v3.0.0 production candidate | Draft package, not released | Fedora Qt WebEngine (Chromium based) | `proton-drive-aaha` |
 
-The [Tauri v2.0.1 release](https://github.com/aaha-repos/proton-drive-tauri-aaha/releases/tag/v2.0.1) remains available while the Qt replacement is validated. The two editions have separate executable, launcher and data identities. The Qt preview does not copy or remove the Tauri profile.
+The [Tauri v2.0.1 release](https://github.com/aaha-repos/proton-drive-tauri-aaha/releases/tag/v2.0.1) remains available while the Qt replacement is validated. The Qt preview has separate executable, launcher and data identities. The draft Qt production RPM reuses Tauri's package/launcher name for a DNF upgrade but retains the separate Qt profile; it does not copy or remove the Tauri profile.
 
 ## Qt preview
 
-The current preview targets **Fedora 45 x86_64 KDE Plasma** with `qt6-qtbase-6.12.1-1.fc45` and `qt6-qtwebengine-6.140.0-2.fc45`, the package pair reported on the owner's workstation. These packages are currently in Fedora 45 updates-testing. The app has a Qt-owned window around the official Drive, Docs and Sheets pages, one persistent Qt profile shared across its windows, guarded top-level navigation, single-instance focus, collision-safe downloads and local desktop notifications. Closing the last visible window asks for confirmation because Proton can prepare a transfer inside the page before Qt receives a browser download request. Browser push is disabled. The owner still needs to verify the rebuilt RPM's close behavior and core workflows on a separate physical workstation; a passing Qt Simple Browser test is renderer evidence only.
+The current preview targets **Fedora 45 x86_64 KDE Plasma** with `qt6-qtbase-6.12.1-1.fc45` and `qt6-qtwebengine-6.140.0-2.fc45`, the package pair reported on the owner's workstation and now available from regular Fedora 45 updates. The app has a Qt-owned window around the official Drive, Docs and Sheets pages, one persistent Qt profile shared across its windows, guarded top-level navigation, single-instance focus, collision-safe downloads and local desktop notifications. Closing the last visible window asks for confirmation because Proton can prepare a transfer inside the page before Qt receives a browser download request. Browser push is disabled. The owner still needs to verify the rebuilt RPM's close behavior and core workflows on a separate physical workstation; a passing Qt Simple Browser test is renderer evidence only.
 
 The preview RPM is built from a clean, exact Git revision with:
 
@@ -26,6 +27,10 @@ tools/build-preview-rpm.sh <full-commit-sha>
 The script writes an RPM, SRPM, `SHA256SUMS` and `source-revision.txt` under `dist/qt-preview/`. A Fedora 45 container is used when `rpmbuild` is unavailable locally. See the [private-host acceptance guide](docs/testing/fedora-qt-preview.md) for checksum verification, installation and the full test sequence. The local preview RPM is **unsigned** and is not a managed release or a COPR package.
 
 The Qt profile uses the XDG data and cache locations, normally `~/.local/share/aaha/proton-drive-qt/storage/` and `~/.cache/aaha/proton-drive-qt/cache/`. It is independent of the preview launcher name so an accepted production Qt package can use the same profile after every preview process has exited. Qt saves session cookies to disk for the requested restart persistence. Do not remove either edition's profile during validation.
+
+## Draft production RPM
+
+The production identity build is being prepared as a separate, unsigned Fedora 45 RPM. It uses the established `proton-drive-aaha` package, executable and desktop names, so DNF can upgrade the public Tauri v2.0.1 package while leaving Tauri's separate data directory intact. It conflicts with the Qt preview RPM: close the preview, remove only its package, and retain its Qt profile before installing a signed production candidate. The two Qt editions use the same profile and single-instance socket. The [production qualification guide](docs/testing/fedora-qt-production.md) describes the required signed-artifact and managed-update checks; no production RPM is approved for public installation yet.
 
 Qt WebEngine contains Chromium code. The [Qt/Google boundary audit](docs/research/2026-12-08-fedora-qtwebengine-google-boundary.md) and [privacy notice](PRIVACY.md) describe what is known and what still requires final-artifact validation. An anonymous test on this Fedora host observed failed Chromium IPv6 reachability probes to a Google Public DNS address. The Qt preview does not include Google Chrome or a separate Chrome updater. This is not a promise that no Google endpoint can be contacted in every web flow.
 
@@ -45,7 +50,7 @@ The Tauri edition replaced an earlier Electron wrapper. Its WebKitGTK choice avo
 
 ## Release status
 
-The Qt preview is a test artifact. A public v3.0.0 Fedora RPM and new COPR channel require installed-artifact acceptance, the final network and rights review, security and repository controls, signed package/repository verification, and an owner cutover decision. Until then, the Tauri v2.0.1 release remains the public version.
+The Qt preview is a private test artifact, and the production identity package is an unsigned draft. A public v3.0.0 Fedora RPM and new COPR channel require installed-artifact acceptance, the final network and rights review, security and repository controls, signed package/repository verification, and an owner cutover decision. Until then, the Tauri v2.0.1 release remains the public version.
 
 ## License and affiliation
 

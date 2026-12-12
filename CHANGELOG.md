@@ -4,6 +4,10 @@ Last updated: 2026-12-11
 
 ## Unreleased — Qt preview
 
+- Prepared a draft production Qt package under the existing
+  `proton-drive-aaha` RPM/launcher identity, with a package conflict against
+  the private preview and the same Qt profile path. Public cutover remains
+  gated by exact-artifact acceptance, rights, security and COPR checks.
 - Rebuilt the private preview for Fedora 45's Qt base 6.12.1 and separately
   versioned Qt WebEngine 6.140.0 packages. Rechecked the source and privacy
   boundary for this pair, including failed Chromium IPv6 route probes to a
