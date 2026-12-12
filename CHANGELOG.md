@@ -6,7 +6,8 @@ Last updated: 2026-12-11
 
 - Rebuilt the private preview for Fedora 45's Qt base 6.12.1 and separately
   versioned Qt WebEngine 6.140.0 packages. Rechecked the source and privacy
-  boundary for this pair; owner acceptance on the rebuilt RPM is pending.
+  boundary for this pair, including failed Chromium IPv6 route probes to a
+  Google Public DNS address. Owner acceptance on the rebuilt RPM is pending.
 - Added a separate Qt Widgets and Qt WebEngine preview for Fedora 45 x86_64.
   It has its own launcher and RPM identity, an original AAHA icon and a
   persistent Qt profile separate from the current Tauri release.

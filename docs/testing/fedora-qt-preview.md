@@ -61,7 +61,7 @@ Record only **pass**, **fail**, or **not offered** for each check, plus a short 
 10. Launch the preview a second time while it is open; confirm the existing window is focused.
 11. Work through core controls with keyboard only. Check visible focus, larger fonts, alternate colors and screen-reader information for AAHA-owned controls. Record provider-page limitations separately.
 
-Use test data you control. Do not send account identifiers, document contents, personal filenames, full URLs, screenshots, logs, cookies, profile contents or network traces to AAHA or Codex. The RPM filename and SHA256 in the result form identify the test artifact and are safe to report.
+Use test data you control. The Google/Chromium destination audit is performed anonymously by the maintainers; no network capture is requested on your signed-in workstation. Do not send account identifiers, document contents, personal filenames, full URLs, screenshots, logs, cookies, profile contents or network traces to AAHA or Codex. The RPM filename and SHA256 in the result form identify the test artifact and are safe to report.
 
 ## 5. Check a full restart and package lifecycle
 

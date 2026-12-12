@@ -29,10 +29,11 @@ jobs:
     steps:
       - name: Install Fedora build dependencies
         run: |
-          dnf install -y --setopt=install_weak_deps=False \
+          dnf install -y --enablerepo=updates-testing --setopt=install_weak_deps=False \
             git gzip findutils coreutils shadow-utils util-linux \
             rpm-build cmake gcc-c++ ninja-build desktop-file-utils \
-            qt6-qtbase-devel qt6-qtwebengine-devel
+            qt6-qtbase-devel-6.12.1-1.fc45 \
+            qt6-qtwebengine-devel-6.140.0-2.fc45
           cat /etc/fedora-release
           rpm -q qt6-qtbase qt6-qtwebengine
       - name: Require an exact reviewed revision

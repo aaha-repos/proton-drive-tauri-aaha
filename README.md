@@ -27,7 +27,7 @@ The script writes an RPM, SRPM, `SHA256SUMS` and `source-revision.txt` under `di
 
 The Qt profile uses the XDG data and cache locations, normally `~/.local/share/aaha/proton-drive-qt/storage/` and `~/.cache/aaha/proton-drive-qt/cache/`. It is independent of the preview launcher name so an accepted production Qt package can use the same profile after every preview process has exited. Qt saves session cookies to disk for the requested restart persistence. Do not remove either edition's profile during validation.
 
-Qt WebEngine contains Chromium code. The [Qt/Google boundary audit](docs/research/2026-12-08-fedora-qtwebengine-google-boundary.md) and [privacy notice](PRIVACY.md) describe what is known and what still requires final-artifact validation. The Qt preview does not include Google Chrome or a separate Chrome updater. This is not a promise that no Google endpoint can be contacted in every web flow.
+Qt WebEngine contains Chromium code. The [Qt/Google boundary audit](docs/research/2026-12-08-fedora-qtwebengine-google-boundary.md) and [privacy notice](PRIVACY.md) describe what is known and what still requires final-artifact validation. An anonymous test on this Fedora host observed failed Chromium IPv6 reachability probes to a Google Public DNS address. The Qt preview does not include Google Chrome or a separate Chrome updater. This is not a promise that no Google endpoint can be contacted in every web flow.
 
 ## Current Tauri release
 
