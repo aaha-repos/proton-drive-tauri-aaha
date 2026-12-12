@@ -8,6 +8,10 @@ The production Qt RPM includes its full legal text from source
 LICENSES/CC-BY-4.0.txt at
 /usr/share/licenses/proton-drive-aaha/CC-BY-4.0.txt
 (https://creativecommons.org/licenses/by/4.0/legalcode).
+README.md and PRIVACY.md predate the prospective documentation default and
+have no file-level SPDX declaration. Their provenance and license authority
+remain for owner review before public promotion; this notice does not change
+their existing terms.
 
 Trademark and affiliation
 -------------------------
@@ -29,7 +33,7 @@ production promotion.
 Third-party software
 --------------------
 The Tauri release uses Fedora WebKitGTK. The Qt editions dynamically
-links Fedora Qt WebEngine, which includes Chromium code and separately
+link Fedora Qt WebEngine, which includes Chromium code and separately
 licensed components. The Qt RPMs do not bundle Google Chrome or
 Proton web-client, SDK or CLI source. Fedora Qt packages and their license
 notices are supplied through Fedora's package channel; consult their

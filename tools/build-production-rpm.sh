@@ -35,10 +35,12 @@ git -C "$repo_root" archive --format=tar --prefix="$name-$version/" "$resolved" 
   docs/testing/fedora-qt-production.md | gzip -n > "$archive"
 tools/verify-production-source.sh "$archive"
 cp "$repo_root/packaging/fedora/$name.spec" "$topdir/SPECS/$name.spec"
-if command -v rpmbuild >/dev/null 2>&1; then
-  if [[ $(rpm -E '%{fedora}') != 45 || $(rpm -E '%{_arch}') != x86_64 ||
-        $(uname -m) != x86_64 ]]; then
-    printf 'Local rpmbuild must run on Fedora 45 x86_64\n' >&2
+if [[ ${AAHA_IN_PINNED_FEDORA_CONTAINER:-} == 1 ]]; then
+  if [[ ! -f /.dockerenv && ! -f /run/.containerenv ]] ||
+     [[ $(rpm -E '%{fedora}') != 45 || $(uname -m) != x86_64 ]] ||
+     [[ $(rpm -q --qf '%{VERSION}-%{RELEASE}' qt6-qtbase) != 6.12.1-1.fc45 ]] ||
+     [[ $(rpm -q --qf '%{VERSION}-%{RELEASE}' qt6-qtwebengine) != 6.140.0-2.fc45 ]]; then
+    printf 'Current container must be pinned Fedora 45 x86_64 with the reviewed Qt pair\n' >&2
     exit 1
   fi
   rpmbuild --define "_topdir $topdir" -ba "$topdir/SPECS/$name.spec"
