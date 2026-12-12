@@ -50,8 +50,8 @@ else
     rpmbuild --define "_topdir $topdir" -ba "$topdir/SPECS/$name.spec"
 fi
 
-binary="$topdir/RPMS/x86_64/$name-$version-2.fc45.x86_64.rpm"
-source="$topdir/SRPMS/$name-$version-2.fc45.src.rpm"
+binary="$topdir/RPMS/x86_64/$name-$version-3.fc45.x86_64.rpm"
+source="$topdir/SRPMS/$name-$version-3.fc45.src.rpm"
 if [[ ! -f "$binary" || ! -f "$source" ]]; then
   printf 'Expected Fedora 45 preview RPM and SRPM\n' >&2
   exit 1

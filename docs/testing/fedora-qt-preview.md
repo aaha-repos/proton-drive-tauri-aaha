@@ -7,7 +7,7 @@ Status: owner-only test of an **unsigned, unreleased** local RPM. The existing T
 
 Copy the preview RPM and its supplied SHA256 value from the Codex workspace to the separate Fedora KDE workstation through a transfer method you control. Keep the RPM private. The build directory also contains an SRPM, `SHA256SUMS` and `source-revision.txt`; the owner needs the binary RPM and its matching revision/digest for this test.
 
-Use the full filename supplied with the revised candidate, `proton-drive-aaha-qt-preview-3.0.0~preview-2.fc45.x86_64.rpm`. The checksum printed for the earlier `-1.fc45` build does not identify this rebuilt artifact.
+Use the full filename supplied with the updated candidate, `proton-drive-aaha-qt-preview-3.0.0~preview-3.fc45.x86_64.rpm`. Checksums printed for the earlier `-1.fc45` and `-2.fc45` builds do not identify this rebuilt artifact.
 
 ## 2. Record the workstation and verify the file
 
@@ -18,16 +18,16 @@ cat /etc/fedora-release
 uname -m
 printf '%s\n' "$XDG_SESSION_TYPE"
 rpm -q qt6-qtbase qt6-qtwebengine
-sha256sum ./proton-drive-aaha-qt-preview-3.0.0~preview-2.fc45.x86_64.rpm
+sha256sum ./proton-drive-aaha-qt-preview-3.0.0~preview-3.fc45.x86_64.rpm
 ```
 
-For this qualification, expect Fedora 45, `x86_64`, a KDE Plasma **Wayland** session, and the package versions you reported: `qt6-qtbase-6.11.2-4.fc45.x86_64` and `qt6-qtwebengine-6.11.2-4.fc45.x86_64`. The preview RPM requires Qt 6.11 library symbols; it does not pin the earlier Qt base release. Compare the entire 64-character SHA256 value with the value supplied for the exact RPM. Stop if it differs. Record the Git revision supplied with the artifact.
+For this qualification, expect Fedora 45, `x86_64`, a KDE Plasma **Wayland** session, and the package versions you reported: `qt6-qtbase-6.12.1-1.fc45.x86_64` and `qt6-qtwebengine-6.140.0-2.fc45.x86_64`. Qt WebEngine 6.140.0 uses a [separate version scheme](https://www.qt.io/blog/qt-webengine-will-release-separate) and Fedora's build requires Qt base 6.12.1. These packages are presently in Fedora 45 updates-testing; keep that update source available if DNF needs to resolve a dependency. Compare the entire 64-character SHA256 value with the value supplied for the exact RPM. Stop if it differs. Record the Git revision supplied with the artifact.
 
 Inspect its package identity and file paths:
 
 ```bash
-rpm -qip ./proton-drive-aaha-qt-preview-3.0.0~preview-2.fc45.x86_64.rpm
-rpm -qlp ./proton-drive-aaha-qt-preview-3.0.0~preview-2.fc45.x86_64.rpm
+rpm -qip ./proton-drive-aaha-qt-preview-3.0.0~preview-3.fc45.x86_64.rpm
+rpm -qlp ./proton-drive-aaha-qt-preview-3.0.0~preview-3.fc45.x86_64.rpm
 ```
 
 The name must be `proton-drive-aaha-qt-preview`; its executable, desktop entry and icon must carry the preview suffix. It must not own the Tauri `proton-drive-aaha` executable or desktop entry.
@@ -37,11 +37,11 @@ The name must be `proton-drive-aaha-qt-preview`; its executable, desktop entry a
 After the digest matches, upgrade the already installed preview with the **unsigned private test RPM**:
 
 ```bash
-sudo dnf --nogpgcheck upgrade ./proton-drive-aaha-qt-preview-3.0.0~preview-2.fc45.x86_64.rpm
+sudo dnf --nogpgcheck upgrade ./proton-drive-aaha-qt-preview-3.0.0~preview-3.fc45.x86_64.rpm
 rpm -q proton-drive-aaha-qt-preview
 ```
 
-The `--nogpgcheck` allowance is only for this checksum-identified private test. A public release requires a trusted signed RPM and repository. The upgrade must retain the existing Qt profile and sign-in; do not remove or copy its data. If no preview is installed, use `sudo dnf --nogpgcheck install ./proton-drive-aaha-qt-preview-3.0.0~preview-2.fc45.x86_64.rpm` instead.
+The `--nogpgcheck` allowance is only for this checksum-identified private test. A public release requires a trusted signed RPM and repository. The upgrade must retain the existing Qt profile and sign-in; do not remove or copy its data. If no preview is installed, use `sudo dnf --nogpgcheck install ./proton-drive-aaha-qt-preview-3.0.0~preview-3.fc45.x86_64.rpm` instead.
 
 ## 4. Open and test the app
 
@@ -73,7 +73,7 @@ Close all preview windows again and confirm no preview process remains. Then tes
 sudo dnf remove proton-drive-aaha-qt-preview
 ```
 
-Check that the current Tauri app, if installed, still opens and that its sign-in is unaffected. If no Tauri app is installed, mark that part **not applicable**. Leave both profiles in place. For a profile-retention check, reinstall the **same verified RPM** with `sudo dnf --nogpgcheck install ./proton-drive-aaha-qt-preview-3.0.0~preview-2.fc45.x86_64.rpm`, then reopen the preview and record whether its session and edits persist. Do not delete either profile during this validation.
+Check that the current Tauri app, if installed, still opens and that its sign-in is unaffected. If no Tauri app is installed, mark that part **not applicable**. Leave both profiles in place. For a profile-retention check, reinstall the **same verified RPM** with `sudo dnf --nogpgcheck install ./proton-drive-aaha-qt-preview-3.0.0~preview-3.fc45.x86_64.rpm`, then reopen the preview and record whether its session and edits persist. Do not delete either profile during this validation.
 
 ## 6. Send the sanitized result
 

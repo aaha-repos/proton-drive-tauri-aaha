@@ -1,9 +1,12 @@
 # Changelog
 
-Last updated: 2026-12-10
+Last updated: 2026-12-11
 
 ## Unreleased — Qt preview
 
+- Rebuilt the private preview for Fedora 45's Qt base 6.12.1 and separately
+  versioned Qt WebEngine 6.140.0 packages. Rechecked the source and privacy
+  boundary for this pair; owner acceptance on the rebuilt RPM is pending.
 - Added a separate Qt Widgets and Qt WebEngine preview for Fedora 45 x86_64.
   It has its own launcher and RPM identity, an original AAHA icon and a
   persistent Qt profile separate from the current Tauri release.

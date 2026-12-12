@@ -1,6 +1,6 @@
 # Proton Drive for Fedora KDE — AAHA
 
-Last updated: 2026-12-10
+Last updated: 2026-12-11
 
 An unofficial desktop shell for [Proton Drive](https://drive.proton.me/) by Adam And His Agents (AAHA). It opens Proton's hosted web app; it does not provide native file sync or a Proton service. AAHA is not affiliated with Proton AG.
 
@@ -15,7 +15,7 @@ The [Tauri v2.0.1 release](https://github.com/aaha-repos/proton-drive-tauri-aaha
 
 ## Qt preview
 
-The preview targets **Fedora 45 x86_64 KDE Plasma** and Fedora's Qt 6.11 packages. It has a Qt-owned window around the official Drive, Docs and Sheets pages, one persistent Qt profile shared across its windows, guarded top-level navigation, single-instance focus, collision-safe downloads and local desktop notifications. Closing the last visible window asks for confirmation because Proton can prepare a transfer inside the page before Qt receives a browser download request. Browser push is disabled. The owner still needs to verify the revised RPM's close behavior on a separate physical workstation; a passing Qt Simple Browser test is renderer evidence only.
+The current preview targets **Fedora 45 x86_64 KDE Plasma** with `qt6-qtbase-6.12.1-1.fc45` and `qt6-qtwebengine-6.140.0-2.fc45`, the package pair reported on the owner's workstation. These packages are currently in Fedora 45 updates-testing. The app has a Qt-owned window around the official Drive, Docs and Sheets pages, one persistent Qt profile shared across its windows, guarded top-level navigation, single-instance focus, collision-safe downloads and local desktop notifications. Closing the last visible window asks for confirmation because Proton can prepare a transfer inside the page before Qt receives a browser download request. Browser push is disabled. The owner still needs to verify the rebuilt RPM's close behavior and core workflows on a separate physical workstation; a passing Qt Simple Browser test is renderer evidence only.
 
 The preview RPM is built from a clean, exact Git revision with:
 
