@@ -2,7 +2,7 @@
 
 Last updated: 2026-12-21
 
-## Unreleased — Qt preview
+## Unreleased — Qt preview and production candidate
 
 - Preparing preview 5 to handle the frame-originated Docs PDF print request.
   Its exact RPM still needs an installed export test.
@@ -13,6 +13,10 @@ Last updated: 2026-12-21
 - Installed preview 3 testing confirmed the last-window transfer warning,
   signed-in session retention across restart and reinstall, and core Drive,
   Docs and Sheets workflows. PDF export exposed the missing native print path.
+- Prepared a draft production Qt package under the existing
+  `proton-drive-aaha` RPM/launcher identity, with a package conflict against
+  the private preview and the same Qt profile path. Public cutover remains
+  gated by exact-artifact acceptance, rights, security and COPR checks.
 - Rebuilt the private preview for Fedora 45's Qt base 6.12.1 and separately
   versioned Qt WebEngine 6.140.0 packages. Rechecked the source and privacy
   boundary for this earlier pair, including failed Chromium IPv6 route probes

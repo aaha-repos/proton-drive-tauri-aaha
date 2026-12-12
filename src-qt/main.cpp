@@ -1,3 +1,4 @@
+#include "app_identity.h"
 #include "browser_session.h"
 #include "drive_window.h"
 #include "single_instance.h"
@@ -21,10 +22,17 @@ int main(int argc, char **argv) {
     qunsetenv("QTWEBENGINE_CHROMIUM_FLAGS");
 
     QApplication app(argc, argv);
+    const AppIdentity identity = appIdentity(
+#ifdef AAHA_PRODUCTION
+        AppEdition::Production
+#else
+        AppEdition::Preview
+#endif
+    );
     QCoreApplication::setOrganizationName(QStringLiteral("AAHA"));
-    QCoreApplication::setApplicationName(QStringLiteral("proton-drive-aaha-qt-preview"));
-    QGuiApplication::setDesktopFileName(QStringLiteral("proton-drive-aaha-qt-preview"));
-    app.setWindowIcon(QIcon::fromTheme(QStringLiteral("proton-drive-aaha-qt-preview")));
+    QCoreApplication::setApplicationName(identity.applicationName);
+    QGuiApplication::setDesktopFileName(identity.desktopFileName);
+    app.setWindowIcon(QIcon::fromTheme(identity.iconName));
 
     const QString runtime = QStandardPaths::writableLocation(QStandardPaths::RuntimeLocation);
     if (runtime.isEmpty() || !QDir(runtime).exists()) {
@@ -32,7 +40,7 @@ int main(int argc, char **argv) {
                               QStringLiteral("A private runtime directory is required to open the Qt profile safely."));
         return 1;
     }
-    SingleInstance instance(QDir(runtime).filePath(QStringLiteral("aaha-proton-drive-qt")));
+    SingleInstance instance(QDir(runtime).filePath(identity.socketName));
     if (!instance.acquireOrActivate()) {
         return 0;
     }

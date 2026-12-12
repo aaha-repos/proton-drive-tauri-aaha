@@ -1,7 +1,13 @@
-Proton Drive (AAHA) — Tauri release and Qt preview
+Proton Drive (AAHA) — Tauri release and Qt candidates
 Copyright 2026 Adam And His Agents (AAHA)
 
 The AAHA wrapper and launcher code is licensed under Apache-2.0. See LICENSE.
+AAHA-authored research and test documents marked SPDX-License-Identifier:
+CC-BY-4.0 are licensed under Creative Commons Attribution 4.0 International.
+The production Qt RPM includes its full legal text from source
+LICENSES/CC-BY-4.0.txt at
+/usr/share/licenses/proton-drive-aaha/CC-BY-4.0.txt
+(https://creativecommons.org/licenses/by/4.0/legalcode).
 
 Trademark and affiliation
 -------------------------
@@ -15,21 +21,21 @@ Artwork
 -------
 The current Tauri release and its source tree include an icon identified
 in the prior NOTICE as Proton AG property. That icon is not included in
-the Qt preview RPM. The Qt preview packages original AAHA artwork from
-assets/qt/aaha-drive.svg with a distinct preview launcher identity.
+the Qt preview or production candidate RPM. Both use original AAHA artwork
+from assets/qt/aaha-drive.svg with their respective launcher identities.
 Review the final public app name, visuals and affiliation notice before
 production promotion.
 
 Third-party software
 --------------------
-The Tauri release uses Fedora WebKitGTK. The Qt preview dynamically
+The Tauri release uses Fedora WebKitGTK. The Qt editions dynamically
 links Fedora Qt WebEngine, which includes Chromium code and separately
-licensed components. The preview RPM does not bundle Google Chrome or
+licensed components. The Qt RPMs do not bundle Google Chrome or
 Proton web-client, SDK or CLI source. Fedora Qt packages and their license
 notices are supplied through Fedora's package channel; consult their
 package metadata and the provider-rights review in
 docs/research/2026-12-08-proton-drive-qt-provider-rights.md before
 redistribution. The AAHA Apache-2.0 license does not replace those terms.
 
-Use of Proton Drive through either edition remains subject to Proton's
+Use of Proton Drive through any edition remains subject to Proton's
 own Terms of Service and Privacy Policy.

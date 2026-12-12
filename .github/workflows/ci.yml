@@ -3,6 +3,7 @@ name: Fedora Qt preview validation
 
 # A maintainer dispatches this only after reviewing the exact commit, including
 # workflow and build-script changes. No pull-request or branch-push execution.
+# No signing or publishing credentials are available to this job.
 on:
   workflow_dispatch:
     inputs:
@@ -55,10 +56,13 @@ jobs:
             bash -c '
               set -euo pipefail
               cd "$GITHUB_WORKSPACE"
-              cmake -S . -B build/qt -G Ninja -DBUILD_TESTING=ON
-              cmake --build build/qt
-              ctest --test-dir build/qt --output-on-failure
-              tools/build-preview-rpm.sh "$REVIEWED_SHA"
-              cd dist/qt-preview
+              cmake -S . -B build/qt-preview -G Ninja -DBUILD_TESTING=ON -DAAHA_EDITION=preview
+              cmake --build build/qt-preview
+              ctest --test-dir build/qt-preview --output-on-failure
+              cmake -S . -B build/qt-production -G Ninja -DBUILD_TESTING=ON -DAAHA_EDITION=production
+              cmake --build build/qt-production
+              ctest --test-dir build/qt-production --output-on-failure
+              tools/build-production-rpm.sh "$REVIEWED_SHA"
+              cd dist/qt-production
               sha256sum -c SHA256SUMS
             '

@@ -1,0 +1,7 @@
+# SPDX-License-Identifier: Apache-2.0
+FROM registry.fedoraproject.org/fedora:45@sha256:fbd187fe2847cc3e73d11ef1eb942a658efba9d3a934197c6b92c58ea96fd0f4
+
+RUN dnf install -y --setopt=install_weak_deps=False \
+      rpm-build cmake gcc-c++ ninja-build desktop-file-utils \
+      qt6-qtbase-devel-6.12.1-1.fc45 qt6-qtwebengine-devel-6.140.0-2.fc45 \
+    && dnf clean all
