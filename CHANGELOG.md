@@ -1,6 +1,29 @@
 # Changelog
 
-Last Updated: 2026-09-24
+Last updated: 2026-12-11
+
+## Unreleased — Qt preview
+
+- Rebuilt the private preview for Fedora 45's Qt base 6.12.1 and separately
+  versioned Qt WebEngine 6.140.0 packages. Rechecked the source and privacy
+  boundary for this pair, including failed Chromium IPv6 route probes to a
+  Google Public DNS address. Owner acceptance on the rebuilt RPM is pending.
+- Added a separate Qt Widgets and Qt WebEngine preview for Fedora 45 x86_64.
+  It has its own launcher and RPM identity, an original AAHA icon and a
+  persistent Qt profile separate from the current Tauri release.
+- Added guarded Proton navigation and related popup windows, explicit
+  default-deny permissions, single-instance focus and collision-safe downloads
+  with local desktop notices.
+- Prevented web-page console messages from entering local logs.
+- After the owner's Fedora 45 test found that a large Proton transfer could
+  still be in the provider page before Qt saw a browser download request, the
+  preview now asks before closing the last visible window even at that stage.
+- Added exact-revision Fedora RPM build and verification scripts. The local
+  preview artifact is unsigned and awaits the owner's physical KDE acceptance;
+  it has not been published as a release or COPR package.
+- Documented the Chromium/Google service boundary and an initial anonymous
+  network observation. The final artifact and signed-in workflows remain to be
+  validated before a public Qt release.
 
 ## v2.0.1 — 2026-09-25
 
