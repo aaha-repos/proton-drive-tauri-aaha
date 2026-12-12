@@ -9,7 +9,20 @@ include(CTest)
 include(GNUInstallDirs)
 find_package(Qt6 6.11 REQUIRED COMPONENTS Core DBus Network Test Widgets WebEngineCore WebEngineWidgets)
 
+set(AAHA_EDITION "preview" CACHE STRING "Qt package edition: preview or production")
+set_property(CACHE AAHA_EDITION PROPERTY STRINGS preview production)
+if(AAHA_EDITION STREQUAL "production")
+  set(AAHA_APP_NAME proton-drive-aaha)
+  set(AAHA_DESKTOP_FILE packaging/fedora/proton-drive-aaha.desktop)
+elseif(AAHA_EDITION STREQUAL "preview")
+  set(AAHA_APP_NAME proton-drive-aaha-qt-preview)
+  set(AAHA_DESKTOP_FILE packaging/fedora/proton-drive-aaha-qt-preview.desktop)
+else()
+  message(FATAL_ERROR "AAHA_EDITION must be preview or production")
+endif()
+
 add_library(proton_drive_qt_core STATIC
+  src-qt/app_identity.cpp src-qt/app_identity.h
   src-qt/navigation_policy.cpp
   src-qt/browser_session.cpp src-qt/browser_session.h
   src-qt/single_instance.cpp src-qt/single_instance.h
@@ -22,23 +35,35 @@ target_include_directories(proton_drive_qt_core PUBLIC src-qt)
 target_link_libraries(proton_drive_qt_core PUBLIC
   Qt6::Core Qt6::DBus Qt6::Network Qt6::Widgets Qt6::WebEngineCore Qt6::WebEngineWidgets)
 
-add_executable(proton-drive-aaha-qt-preview src-qt/main.cpp)
-target_link_libraries(proton-drive-aaha-qt-preview PRIVATE proton_drive_qt_core)
-install(TARGETS proton-drive-aaha-qt-preview RUNTIME DESTINATION ${CMAKE_INSTALL_BINDIR})
-install(FILES packaging/fedora/proton-drive-aaha-qt-preview.desktop
+add_executable(${AAHA_APP_NAME} src-qt/main.cpp)
+target_link_libraries(${AAHA_APP_NAME} PRIVATE proton_drive_qt_core)
+if(AAHA_EDITION STREQUAL "production")
+  target_compile_definitions(${AAHA_APP_NAME} PRIVATE AAHA_PRODUCTION=1)
+endif()
+install(TARGETS ${AAHA_APP_NAME} RUNTIME DESTINATION ${CMAKE_INSTALL_BINDIR})
+install(FILES ${AAHA_DESKTOP_FILE}
         DESTINATION ${CMAKE_INSTALL_DATAROOTDIR}/applications)
 install(FILES assets/qt/aaha-drive.svg
         DESTINATION ${CMAKE_INSTALL_DATAROOTDIR}/icons/hicolor/scalable/apps
-        RENAME proton-drive-aaha-qt-preview.svg)
-set(AAHA_PREVIEW_DOCDIR ${CMAKE_INSTALL_DATAROOTDIR}/doc/proton-drive-aaha-qt-preview)
-install(FILES docs/testing/fedora-qt-preview.md
-        DESTINATION ${AAHA_PREVIEW_DOCDIR}/docs/testing)
+        RENAME ${AAHA_APP_NAME}.svg)
+set(AAHA_DOCDIR ${CMAKE_INSTALL_DATAROOTDIR}/doc/${AAHA_APP_NAME})
+if(AAHA_EDITION STREQUAL "production")
+  install(FILES docs/testing/fedora-qt-production.md
+          DESTINATION ${AAHA_DOCDIR}/docs/testing)
+else()
+  install(FILES docs/testing/fedora-qt-preview.md
+          DESTINATION ${AAHA_DOCDIR}/docs/testing)
+endif()
 install(FILES
         docs/research/2026-12-08-fedora-qtwebengine-google-boundary.md
         docs/research/2026-12-08-proton-drive-qt-provider-rights.md
-        DESTINATION ${AAHA_PREVIEW_DOCDIR}/docs/research)
+        DESTINATION ${AAHA_DOCDIR}/docs/research)
 
 if(BUILD_TESTING)
+  add_executable(test_app_identity tests/qt/test_app_identity.cpp)
+  target_link_libraries(test_app_identity PRIVATE proton_drive_qt_core Qt6::Test)
+  add_test(NAME app_identity COMMAND test_app_identity)
+
   add_executable(test_navigation_policy tests/qt/test_navigation_policy.cpp)
   target_link_libraries(test_navigation_policy PRIVATE proton_drive_qt_core Qt6::Test)
   add_test(NAME navigation_policy COMMAND test_navigation_policy)
@@ -67,8 +92,8 @@ if(BUILD_TESTING)
 
   add_executable(test_launch_arguments tests/qt/test_launch_arguments.cpp)
   target_link_libraries(test_launch_arguments PRIVATE Qt6::Core Qt6::Test)
-  add_dependencies(test_launch_arguments proton-drive-aaha-qt-preview)
+  add_dependencies(test_launch_arguments ${AAHA_APP_NAME})
   add_test(NAME launch_arguments COMMAND test_launch_arguments)
   set_tests_properties(launch_arguments PROPERTIES
-    ENVIRONMENT "AAHA_TEST_APP=$<TARGET_FILE:proton-drive-aaha-qt-preview>")
+    ENVIRONMENT "AAHA_TEST_APP=$<TARGET_FILE:${AAHA_APP_NAME}>")
 endif()

@@ -1,8 +1,9 @@
 # SPDX-License-Identifier: Apache-2.0
-name: Fedora Qt preview validation
+name: Fedora Qt validation
 
 # A maintainer dispatches this only after reviewing the exact commit, including
 # workflow and build-script changes. No pull-request or branch-push execution.
+# No signing or publishing credentials are available to this job.
 on:
   workflow_dispatch:
     inputs:
@@ -15,7 +16,7 @@ permissions:
   contents: read
 
 jobs:
-  validate-preview:
+  validate-qt:
     runs-on: ubuntu-latest
     timeout-minutes: 45
     container:
@@ -29,7 +30,7 @@ jobs:
     steps:
       - name: Install Fedora build dependencies
         run: |
-          dnf install -y --enablerepo=updates-testing --setopt=install_weak_deps=False \
+          dnf install -y --setopt=install_weak_deps=False \
             git gzip findutils coreutils shadow-utils util-linux \
             rpm-build cmake gcc-c++ ninja-build desktop-file-utils \
             qt6-qtbase-devel-6.12.1-1.fc45 \
@@ -52,13 +53,17 @@ jobs:
           runuser -u aaha-ci -- env \
             HOME=/home/aaha-ci XDG_RUNTIME_DIR=/tmp/aaha-qt-runtime \
             GITHUB_WORKSPACE="$GITHUB_WORKSPACE" REVIEWED_SHA="$REVIEWED_SHA" \
+            AAHA_IN_PINNED_FEDORA_CONTAINER=1 \
             bash -c '
               set -euo pipefail
               cd "$GITHUB_WORKSPACE"
-              cmake -S . -B build/qt -G Ninja -DBUILD_TESTING=ON
-              cmake --build build/qt
-              ctest --test-dir build/qt --output-on-failure
-              tools/build-preview-rpm.sh "$REVIEWED_SHA"
-              cd dist/qt-preview
+              cmake -S . -B build/qt-preview -G Ninja -DBUILD_TESTING=ON -DAAHA_EDITION=preview
+              cmake --build build/qt-preview
+              ctest --test-dir build/qt-preview --output-on-failure
+              cmake -S . -B build/qt-production -G Ninja -DBUILD_TESTING=ON -DAAHA_EDITION=production
+              cmake --build build/qt-production
+              ctest --test-dir build/qt-production --output-on-failure
+              tools/build-production-rpm.sh "$REVIEWED_SHA"
+              cd dist/qt-production
               sha256sum -c SHA256SUMS
             '
