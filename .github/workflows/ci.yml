@@ -1,5 +1,5 @@
 # SPDX-License-Identifier: Apache-2.0
-name: Fedora Qt preview validation
+name: Fedora Qt validation
 
 # A maintainer dispatches this only after reviewing the exact commit, including
 # workflow and build-script changes. No pull-request or branch-push execution.
@@ -16,7 +16,7 @@ permissions:
   contents: read
 
 jobs:
-  validate-preview:
+  validate-qt:
     runs-on: ubuntu-latest
     timeout-minutes: 45
     container:
@@ -53,6 +53,7 @@ jobs:
           runuser -u aaha-ci -- env \
             HOME=/home/aaha-ci XDG_RUNTIME_DIR=/tmp/aaha-qt-runtime \
             GITHUB_WORKSPACE="$GITHUB_WORKSPACE" REVIEWED_SHA="$REVIEWED_SHA" \
+            AAHA_IN_PINNED_FEDORA_CONTAINER=1 \
             bash -c '
               set -euo pipefail
               cd "$GITHUB_WORKSPACE"

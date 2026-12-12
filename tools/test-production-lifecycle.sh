@@ -34,6 +34,16 @@ podman run --rm --shm-size=512m \
     test "$(rpm -qf --qf "%{NAME}" /usr/bin/proton-drive-aaha)" = proton-drive-aaha
     test -f /usr/share/applications/proton-drive-aaha.desktop
     test -f /usr/share/icons/hicolor/scalable/apps/proton-drive-aaha.svg
+    grep -Fxq Exec=proton-drive-aaha /usr/share/applications/proton-drive-aaha.desktop
+    grep -Fxq Icon=proton-drive-aaha /usr/share/applications/proton-drive-aaha.desktop
+    grep -Fxq StartupWMClass=proton-drive-aaha /usr/share/applications/proton-drive-aaha.desktop
+    for old_icon in \
+      /usr/share/icons/hicolor/32x32/apps/proton-drive-aaha.png \
+      /usr/share/icons/hicolor/128x128/apps/proton-drive-aaha.png \
+      /usr/share/icons/hicolor/256x256@2/apps/proton-drive-aaha.png \
+      /usr/share/icons/hicolor/512x512/apps/proton-drive-aaha.png; do
+      test ! -e "$old_icon"
+    done
     test "$(cat /home/test/.local/share/com.adamandhisagents.protondrive/sentinel)" = tauri
     test "$(cat /home/test/.local/share/aaha/proton-drive-qt/storage/sentinel)" = qt
     dnf -q -y remove proton-drive-aaha >/tmp/dnf-remove.log 2>&1 || { cat /tmp/dnf-remove.log; exit 1; }
