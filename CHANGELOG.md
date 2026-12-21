@@ -1,13 +1,18 @@
 # Changelog
 
-Last updated: 2026-12-11
+Last updated: 2026-12-21
 
 ## Unreleased — Qt preview
 
+- Preparing preview 4 against Fedora 45 WebEngine 6.140.1 for native Docs
+  PDF print support. The rebuilt artifact still needs its own installed test.
+- Installed preview 3 testing confirmed the last-window transfer warning,
+  signed-in session retention across restart and reinstall, and core Drive,
+  Docs and Sheets workflows. PDF export exposed the missing native print path.
 - Rebuilt the private preview for Fedora 45's Qt base 6.12.1 and separately
   versioned Qt WebEngine 6.140.0 packages. Rechecked the source and privacy
-  boundary for this pair, including failed Chromium IPv6 route probes to a
-  Google Public DNS address. Owner acceptance on the rebuilt RPM is pending.
+  boundary for this earlier pair, including failed Chromium IPv6 route probes
+  to a Google Public DNS address.
 - Added a separate Qt Widgets and Qt WebEngine preview for Fedora 45 x86_64.
   It has its own launcher and RPM identity, an original AAHA icon and a
   persistent Qt profile separate from the current Tauri release.

@@ -30,7 +30,10 @@ protected:
     void closeEvent(QCloseEvent *event) override;
 
 private:
+    void printPage();
+
     BrowserSession *session_;
     DriveView *view_;
     DrivePage *page_;
+    bool printing_ = false;
 };

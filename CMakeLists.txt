@@ -7,7 +7,7 @@ set(CMAKE_AUTOMOC ON)
 
 include(CTest)
 include(GNUInstallDirs)
-find_package(Qt6 6.11 REQUIRED COMPONENTS Core DBus Network Test Widgets WebEngineCore WebEngineWidgets)
+find_package(Qt6 6.11 REQUIRED COMPONENTS Core DBus Network PrintSupport Test Widgets WebEngineCore WebEngineWidgets)
 
 add_library(proton_drive_qt_core STATIC
   src-qt/navigation_policy.cpp
@@ -20,7 +20,7 @@ add_library(proton_drive_qt_core STATIC
 )
 target_include_directories(proton_drive_qt_core PUBLIC src-qt)
 target_link_libraries(proton_drive_qt_core PUBLIC
-  Qt6::Core Qt6::DBus Qt6::Network Qt6::Widgets Qt6::WebEngineCore Qt6::WebEngineWidgets)
+  Qt6::Core Qt6::DBus Qt6::Network Qt6::PrintSupport Qt6::Widgets Qt6::WebEngineCore Qt6::WebEngineWidgets)
 
 add_executable(proton-drive-aaha-qt-preview src-qt/main.cpp)
 target_link_libraries(proton-drive-aaha-qt-preview PRIVATE proton_drive_qt_core)

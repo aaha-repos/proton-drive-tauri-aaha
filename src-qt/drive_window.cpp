@@ -5,7 +5,11 @@
 
 #include <QTimer>
 #include <QCloseEvent>
+#include <QEventLoop>
 #include <QMessageBox>
+#include <QPrintDialog>
+#include <QPrinter>
+#include <QScopedValueRollback>
 #include <QWebEngineSettings>
 
 DriveView::DriveView(BrowserSession *session, QWidget *parent)
@@ -37,6 +41,7 @@ DriveWindow::DriveWindow(BrowserSession *session, bool popup, QWidget *parent)
         setWindowTitle(title.trimmed().isEmpty() ? QStringLiteral("Proton Drive") : title);
     });
     connect(page_, &QWebEnginePage::windowCloseRequested, this, &DriveWindow::close);
+    connect(page_, &QWebEnginePage::printRequested, this, &DriveWindow::printPage);
     if (popup) {
         connect(page_, &DrivePage::topLevelNavigationRejected, this, [this] {
             QTimer::singleShot(0, this, &DriveWindow::close);
@@ -52,7 +57,45 @@ DrivePage *DriveWindow::page() const {
     return page_;
 }
 
+void DriveWindow::printPage() {
+    if (printing_) {
+        return;
+    }
+    QScopedValueRollback printingGuard(printing_, true);
+    QPrinter printer(QPrinter::HighResolution);
+    QPrintDialog dialog(&printer, this);
+    dialog.setOption(QAbstractPrintDialog::PrintToFile);
+    if (dialog.exec() != QDialog::Accepted) {
+        return;
+    }
+
+    // WebEngine prints asynchronously. Keep the printer alive and block input until
+    // printFinished, as in Qt's WebEngine PrintMe example.
+    QEventLoop wait;
+    bool finished = false;
+    bool success = false;
+    const auto connection = connect(view_, &QWebEngineView::printFinished, &wait,
+                                    [&](bool ok) {
+                                        success = ok;
+                                        finished = true;
+                                        wait.quit();
+                                    });
+    view_->print(&printer);
+    if (!finished) {
+        wait.exec(QEventLoop::ExcludeUserInputEvents);
+    }
+    disconnect(connection);
+    if (!success) {
+        QMessageBox::warning(this, QStringLiteral("Print failed"),
+                             QStringLiteral("Could not print this document."));
+    }
+}
+
 void DriveWindow::closeEvent(QCloseEvent *event) {
+    if (printing_) {
+        event->ignore();
+        return;
+    }
     // Proton can prepare a transfer in-page before Qt emits downloadRequested.
     if (session_->isLastVisibleWindow(this)) {
         const bool activeDownload = session_->hasActiveDownloads();

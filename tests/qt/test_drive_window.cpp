@@ -4,6 +4,7 @@
 
 #include <QPointer>
 #include <QApplication>
+#include <QDialog>
 #include <QMessageBox>
 #include <QPushButton>
 #include <QSignalSpy>
@@ -82,6 +83,7 @@ private slots:
     void popupBlankIsOnlyTheFirstNavigation();
     void everyPageGuardsTopLevelNavigation();
     void pageConsoleDoesNotLogContentOrSource();
+    void popupPrintRequestOpensDesktopDialog();
     void closingMainWindowOffersAChoiceForActiveDownload();
     void closingLastMainWindowWarnsBeforeBrowserDownloadStarts();
     void closingLastPopupWindowWarnsWhenMainIsHidden();
@@ -157,6 +159,49 @@ void DriveWindowTest::pageConsoleDoesNotLogContentOrSource() {
     const QString joined = messages.join(QLatin1Char(' '));
     QVERIFY(!joined.contains(QStringLiteral("PRIVATE_SENTINEL_CONTENT")));
     QVERIFY(!joined.contains(QStringLiteral("PRIVATE_SENTINEL_URL")));
+}
+
+void DriveWindowTest::popupPrintRequestOpensDesktopDialog() {
+    QTemporaryDir dir;
+    QVERIFY(dir.isValid());
+    BrowserSession session(profilePaths(dir.filePath("data"), dir.filePath("cache")));
+    DriveWindow *window = session.createWindow(true);
+    window->show();
+
+    // A local data: fixture cannot load through DrivePage's top-level navigation policy.
+    // Emit the Qt signal that window.print() sends to the owning page instead.
+    QSignalSpy request(window->page(), &QWebEnginePage::printRequested);
+    bool sawDialog = false;
+    QTimer observer;
+    QObject::connect(&observer, &QTimer::timeout, &observer, [&] {
+        if (auto *dialog = qobject_cast<QDialog *>(QApplication::activeModalWidget());
+            dialog && dialog->inherits("QPrintDialog")) {
+            sawDialog = true;
+            dialog->reject();
+            observer.stop();
+        }
+    });
+    // A modal exec() blocks the assertion below; always release an unexpected dialog.
+    QTimer watchdog;
+    watchdog.setSingleShot(true);
+    QObject::connect(&watchdog, &QTimer::timeout, &watchdog, [] {
+        if (auto *dialog = qobject_cast<QDialog *>(QApplication::activeModalWidget())) {
+            dialog->reject();
+        }
+        for (QWidget *widget : QApplication::topLevelWidgets()) {
+            if (auto *dialog = qobject_cast<QDialog *>(widget);
+                dialog && dialog->isVisible() && dialog->isModal()) {
+                dialog->reject();
+            }
+        }
+    });
+    watchdog.start(5000);
+    observer.start(10);
+    QVERIFY(QMetaObject::invokeMethod(window->page(), "printRequested", Qt::DirectConnection));
+    QCOMPARE(request.count(), 1);
+    QTRY_VERIFY_WITH_TIMEOUT(sawDialog, 3000);
+    observer.stop();
+    watchdog.stop();
 }
 
 void DriveWindowTest::closingMainWindowOffersAChoiceForActiveDownload() {

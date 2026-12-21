@@ -1,6 +1,6 @@
 # Proton Drive for Fedora KDE — AAHA
 
-Last updated: 2026-12-11
+Last updated: 2026-12-21
 
 An unofficial desktop shell for [Proton Drive](https://drive.proton.me/) by Adam And His Agents (AAHA). It opens Proton's hosted web app; it does not provide native file sync or a Proton service. AAHA is not affiliated with Proton AG.
 
@@ -15,7 +15,7 @@ The [Tauri v2.0.1 release](https://github.com/aaha-repos/proton-drive-tauri-aaha
 
 ## Qt preview
 
-The current preview targets **Fedora 45 x86_64 KDE Plasma** with `qt6-qtbase-6.12.1-1.fc45` and `qt6-qtwebengine-6.140.0-2.fc45`, the package pair reported on the owner's workstation. These packages are currently in Fedora 45 updates-testing. The app has a Qt-owned window around the official Drive, Docs and Sheets pages, one persistent Qt profile shared across its windows, guarded top-level navigation, single-instance focus, collision-safe downloads and local desktop notifications. Closing the last visible window asks for confirmation because Proton can prepare a transfer inside the page before Qt receives a browser download request. Browser push is disabled. The owner still needs to verify the rebuilt RPM's close behavior and core workflows on a separate physical workstation; a passing Qt Simple Browser test is renderer evidence only.
+The next preview targets **Fedora 45 x86_64 KDE Plasma** with `qt6-qtbase-6.12.1-1.fc45` and `qt6-qtwebengine-6.140.1-1.fc45`, both in Fedora 45 stable updates. The app has a Qt-owned window around the official Drive, Docs and Sheets pages, one persistent Qt profile shared across its windows, guarded top-level navigation, single-instance focus, collision-safe downloads and local desktop notifications. Closing the last visible window asks for confirmation because Proton can prepare a transfer inside the page before Qt receives a browser download request. Browser push is disabled. Installed preview 3 testing confirmed that close confirmation during a provider transfer, along with core Drive, Docs and Sheets workflows. It also found that Docs PDF export did not open a print dialog. The next artifact still requires exact-artifact PDF and regression testing.
 
 The preview RPM is built from a clean, exact Git revision with:
 
@@ -23,7 +23,13 @@ The preview RPM is built from a clean, exact Git revision with:
 tools/build-preview-rpm.sh <full-commit-sha>
 ```
 
-The script writes an RPM, SRPM, `SHA256SUMS` and `source-revision.txt` under `dist/qt-preview/`. A Fedora 45 container is used when `rpmbuild` is unavailable locally. See the [private-host acceptance guide](docs/testing/fedora-qt-preview.md) for checksum verification, installation and the full test sequence. The local preview RPM is **unsigned** and is not a managed release or a COPR package.
+The script writes an RPM, SRPM, `SHA256SUMS` and `source-revision.txt` under `dist/qt-preview/`. A digest-pinned Fedora 45 container is used when `rpmbuild` is unavailable locally. Set `AAHA_PREVIEW_USE_FEDORA_CONTAINER=1` to require that Fedora container even on a host with `rpmbuild`:
+
+```bash
+AAHA_PREVIEW_USE_FEDORA_CONTAINER=1 tools/build-preview-rpm.sh <full-commit-sha>
+```
+
+See the [private-host acceptance guide](docs/testing/fedora-qt-preview.md) for checksum verification, installation and the full test sequence. The local preview RPM is **unsigned** and is not a managed release or a COPR package.
 
 The Qt profile uses the XDG data and cache locations, normally `~/.local/share/aaha/proton-drive-qt/storage/` and `~/.cache/aaha/proton-drive-qt/cache/`. It is independent of the preview launcher name so an accepted production Qt package can use the same profile after every preview process has exited. Qt saves session cookies to disk for the requested restart persistence. Do not remove either edition's profile during validation.
 

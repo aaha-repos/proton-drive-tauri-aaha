@@ -3,6 +3,11 @@
 set -euo pipefail
 
 revision=${1:?Usage: build-preview-rpm.sh <exact-git-revision>}
+force_container=${AAHA_PREVIEW_USE_FEDORA_CONTAINER:-0}
+if [[ "$force_container" != 0 && "$force_container" != 1 ]]; then
+  printf 'AAHA_PREVIEW_USE_FEDORA_CONTAINER must be 0 or 1\n' >&2
+  exit 1
+fi
 repo_root=$(git rev-parse --show-toplevel)
 resolved=$(git -C "$repo_root" rev-parse --verify "$revision^{commit}")
 head=$(git -C "$repo_root" rev-parse HEAD)
@@ -33,7 +38,7 @@ git -C "$repo_root" archive --format=tar --prefix="$name-$version/" "$resolved" 
   docs/testing/fedora-qt-preview.md | gzip -n > "$archive"
 tools/verify-preview-source.sh "$archive"
 cp "$repo_root/packaging/fedora/$name.spec" "$topdir/SPECS/$name.spec"
-if command -v rpmbuild >/dev/null 2>&1; then
+if [[ "$force_container" != 1 ]] && command -v rpmbuild >/dev/null 2>&1; then
   if [[ $(rpm -E '%{fedora}') != 45 || $(rpm -E '%{_arch}') != x86_64 ||
         $(uname -m) != x86_64 ]]; then
     printf 'Local rpmbuild must run on Fedora 45 x86_64\n' >&2
@@ -50,8 +55,8 @@ else
     rpmbuild --define "_topdir $topdir" -ba "$topdir/SPECS/$name.spec"
 fi
 
-binary="$topdir/RPMS/x86_64/$name-$version-3.fc45.x86_64.rpm"
-source="$topdir/SRPMS/$name-$version-3.fc45.src.rpm"
+binary="$topdir/RPMS/x86_64/$name-$version-4.fc45.x86_64.rpm"
+source="$topdir/SRPMS/$name-$version-4.fc45.src.rpm"
 if [[ ! -f "$binary" || ! -f "$source" ]]; then
   printf 'Expected Fedora 45 preview RPM and SRPM\n' >&2
   exit 1

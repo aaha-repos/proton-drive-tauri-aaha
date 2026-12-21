@@ -7,7 +7,7 @@ Status: owner-only test of an **unsigned, unreleased** local RPM. The existing T
 
 Copy the preview RPM and its supplied SHA256 value from the Codex workspace to the separate Fedora KDE workstation through a transfer method you control. Keep the RPM private. The build directory also contains an SRPM, `SHA256SUMS` and `source-revision.txt`; the owner needs the binary RPM and its matching revision/digest for this test.
 
-Use the full filename supplied with the updated candidate, `proton-drive-aaha-qt-preview-3.0.0~preview-3.fc45.x86_64.rpm`. Checksums printed for the earlier `-1.fc45` and `-2.fc45` builds do not identify this rebuilt artifact.
+Use the full filename supplied with the updated candidate, `proton-drive-aaha-qt-preview-3.0.0~preview-4.fc45.x86_64.rpm`. Checksums printed for the earlier `-1.fc45`, `-2.fc45`, and `-3.fc45` builds do not identify this artifact. Wait for its exact SHA256 and Git revision before installation.
 
 ## 2. Record the workstation and verify the file
 
@@ -18,16 +18,16 @@ cat /etc/fedora-release
 uname -m
 printf '%s\n' "$XDG_SESSION_TYPE"
 rpm -q qt6-qtbase qt6-qtwebengine
-sha256sum ./proton-drive-aaha-qt-preview-3.0.0~preview-3.fc45.x86_64.rpm
+sha256sum ./proton-drive-aaha-qt-preview-3.0.0~preview-4.fc45.x86_64.rpm
 ```
 
-For this qualification, expect Fedora 45, `x86_64`, a KDE Plasma **Wayland** session, and the package versions you reported: `qt6-qtbase-6.12.1-1.fc45.x86_64` and `qt6-qtwebengine-6.140.0-2.fc45.x86_64`. Qt WebEngine 6.140.0 uses a [separate version scheme](https://www.qt.io/blog/qt-webengine-will-release-separate) and Fedora's build requires Qt base 6.12.1. These packages are presently in Fedora 45 updates-testing; keep that update source available if DNF needs to resolve a dependency. Compare the entire 64-character SHA256 value with the value supplied for the exact RPM. Stop if it differs. Record the Git revision supplied with the artifact.
+For this qualification, expect Fedora 45, `x86_64`, a KDE Plasma **Wayland** session, `qt6-qtbase-6.12.1-1.fc45.x86_64`, and `qt6-qtwebengine-6.140.1-1.fc45.x86_64`. Fedora lists [Qt base](https://packages.fedoraproject.org/pkgs/qt6-qtbase/qt6-qtbase/fedora-45-updates.html) and [Qt WebEngine](https://packages.fedoraproject.org/pkgs/qt6-qtwebengine/qt6-qtwebengine/fedora-45-updates.html) in Fedora 45 stable updates. Qt WebEngine 6.140.1 uses a [separate version scheme](https://www.qt.io/blog/qt-webengine-will-release-separate); it is not the Qt framework version. Compare the entire 64-character SHA256 value with the value supplied for the exact RPM. Stop if it differs. Record the Git revision supplied with the artifact.
 
 Inspect its package identity and file paths:
 
 ```bash
-rpm -qip ./proton-drive-aaha-qt-preview-3.0.0~preview-3.fc45.x86_64.rpm
-rpm -qlp ./proton-drive-aaha-qt-preview-3.0.0~preview-3.fc45.x86_64.rpm
+rpm -qip ./proton-drive-aaha-qt-preview-3.0.0~preview-4.fc45.x86_64.rpm
+rpm -qlp ./proton-drive-aaha-qt-preview-3.0.0~preview-4.fc45.x86_64.rpm
 ```
 
 The name must be `proton-drive-aaha-qt-preview`; its executable, desktop entry and icon must carry the preview suffix. It must not own the Tauri `proton-drive-aaha` executable or desktop entry.
@@ -37,15 +37,15 @@ The name must be `proton-drive-aaha-qt-preview`; its executable, desktop entry a
 After the digest matches, upgrade the already installed preview with the **unsigned private test RPM**:
 
 ```bash
-sudo dnf --nogpgcheck upgrade ./proton-drive-aaha-qt-preview-3.0.0~preview-3.fc45.x86_64.rpm
+sudo dnf --nogpgcheck upgrade ./proton-drive-aaha-qt-preview-3.0.0~preview-4.fc45.x86_64.rpm
 rpm -q proton-drive-aaha-qt-preview
 ```
 
-The `--nogpgcheck` allowance is only for this checksum-identified private test. A public release requires a trusted signed RPM and repository. The upgrade must retain the existing Qt profile and sign-in; do not remove or copy its data. If no preview is installed, use `sudo dnf --nogpgcheck install ./proton-drive-aaha-qt-preview-3.0.0~preview-3.fc45.x86_64.rpm` instead.
+The `--nogpgcheck` allowance is only for this checksum-identified private test. A public release requires a trusted signed RPM and repository. The upgrade must retain the existing Qt profile and sign-in; do not remove or copy its data. If no preview is installed, use `sudo dnf --nogpgcheck install ./proton-drive-aaha-qt-preview-3.0.0~preview-4.fc45.x86_64.rpm` instead.
 
 ## 4. Open and test the app
 
-Launch **Proton Drive (AAHA Qt Preview)** from the KDE application menu, or run `proton-drive-aaha-qt-preview`. Sign in manually with a **fresh Qt profile** and choose Proton's keep-signed-in option if offered. Do not copy cookies or profile data from Tauri or Qt Simple Browser.
+Launch **Proton Drive (AAHA Qt Preview)** from the KDE application menu, or run `proton-drive-aaha-qt-preview`. Verify the existing preview profile remains signed in after the upgrade; if this is the first Qt launch, sign in manually and choose Proton's keep-signed-in option if offered. Do not copy cookies or profile data from Tauri or Qt Simple Browser.
 
 Record only **pass**, **fail**, or **not offered** for each check, plus a short sanitized failure stage or visible message if needed:
 
@@ -57,9 +57,10 @@ Record only **pass**, **fail**, or **not offered** for each check, plus a short 
 6. Upload through the file picker; test folder upload if the site offers it; test drag-and-drop.
 7. Copy and paste within Docs and Sheets, and try a normal clipboard interaction between the app and desktop.
 8. Download a document, an image and any format you commonly use. Repeat a download with the same suggested filename; confirm neither file is overwritten. Check completion/failure notices and **Show in folder**. During a large file transfer, while Proton's own progress indicator is visible and before a KDE completion notice, attempt to close the last preview window: a confirmation should appear. Answer **No** and confirm the window stays open and the transfer can finish. Afterward, answer **Yes** to a normal exit confirmation. A failure notice is only expected when Qt has already received a browser download request; Proton's earlier in-page stage is not directly observable by the wrapper. [Proton's FileSaver design](https://github.com/ProtonMail/WebClients/blob/745643b8455c220b65c89860645c433435bf3357/applications/drive/src/app/modules/fileSaver/README.md) documents this staging, without establishing which mechanism your session used.
-9. Open a non-Proton help or external link; confirm it opens in the system browser or mail client, rather than replacing the Drive page.
-10. Launch the preview a second time while it is open; confirm the existing window is focused.
-11. Work through core controls with keyboard only. Check visible focus, larger fonts, alternate colors and screen-reader information for AAHA-owned controls. Record provider-page limitations separately.
+9. In Proton Docs, use **Download > PDF**; the browser print dialog should appear. Choose its PDF destination, save the file, and confirm the PDF opens. Other document exports should still work.
+10. Open a non-Proton help or external link; confirm it opens in the system browser or mail client, rather than replacing the Drive page.
+11. Launch the preview a second time while it is open; confirm the existing window is focused.
+12. Work through core controls with keyboard only. Check visible focus, larger fonts, alternate colors and screen-reader information for AAHA-owned controls. Record provider-page limitations separately.
 
 Use test data you control. The Google/Chromium destination audit is performed anonymously by the maintainers; no network capture is requested on your signed-in workstation. Do not send account identifiers, document contents, personal filenames, full URLs, screenshots, logs, cookies, profile contents or network traces to AAHA or Codex. The RPM filename and SHA256 in the result form identify the test artifact and are safe to report.
 
@@ -73,7 +74,7 @@ Close all preview windows again and confirm no preview process remains. Then tes
 sudo dnf remove proton-drive-aaha-qt-preview
 ```
 
-Check that the current Tauri app, if installed, still opens and that its sign-in is unaffected. If no Tauri app is installed, mark that part **not applicable**. Leave both profiles in place. For a profile-retention check, reinstall the **same verified RPM** with `sudo dnf --nogpgcheck install ./proton-drive-aaha-qt-preview-3.0.0~preview-3.fc45.x86_64.rpm`, then reopen the preview and record whether its session and edits persist. Do not delete either profile during this validation.
+Check that the current Tauri app, if installed, still opens and that its sign-in is unaffected. If no Tauri app is installed, mark that part **not applicable**. Leave both profiles in place. For a profile-retention check, reinstall the **same verified RPM** with `sudo dnf --nogpgcheck install ./proton-drive-aaha-qt-preview-3.0.0~preview-4.fc45.x86_64.rpm`, then reopen the preview and record whether its session and edits persist. Do not delete either profile during this validation.
 
 ## 6. Send the sanitized result
 
@@ -88,6 +89,7 @@ Sheets new and existing, edit / save / reopen:
 Related-window behavior:
 File picker / folder upload / drag-and-drop / clipboard:
 Downloads / repeat-name protection / notices / Show in folder:
+Docs PDF print/export:
 External link / second-launch focus:
 Keyboard / focus / font / colors / screen reader:
 Signed in after full process restart:
