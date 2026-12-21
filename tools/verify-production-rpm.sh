@@ -49,6 +49,10 @@ for forbidden in \
   fi
 done
 for path in "${payload[@]}"; do
+  if [[ "$path" == /usr/share/icons/hicolor/*/apps/proton-drive-aaha.png ]]; then
+    printf 'Production candidate RPM carries an old Tauri icon: %s\n' "$path" >&2
+    exit 1
+  fi
   if [[ "$path" == *.AppImage || "$path" == *.deb ]]; then
     printf 'Production candidate RPM carries a legacy release artifact\n' >&2
     exit 1

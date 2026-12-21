@@ -3,7 +3,12 @@
 set -euo pipefail
 
 revision=${1:?Usage: build-production-rpm.sh <exact-git-revision>}
-repo_root=$(git rev-parse --show-toplevel)
+if [[ ! "$revision" =~ ^[0-9a-f]{40}$ ]]; then
+  printf 'Build requires a full 40-character Git commit SHA\n' >&2
+  exit 1
+fi
+script_dir=$(cd -- "$(dirname -- "${BASH_SOURCE[0]}")" && pwd -P)
+repo_root=$(git -C "$script_dir" rev-parse --show-toplevel)
 resolved=$(git -C "$repo_root" rev-parse --verify "$revision^{commit}")
 head=$(git -C "$repo_root" rev-parse HEAD)
 if [[ "$resolved" != "$head" ]]; then
@@ -33,7 +38,7 @@ git -C "$repo_root" archive --format=tar --prefix="$name-$version/" "$resolved" 
   docs/research/2026-12-08-fedora-qtwebengine-google-boundary.md \
   docs/research/2026-12-08-proton-drive-qt-provider-rights.md \
   docs/testing/fedora-qt-production.md | gzip -n > "$archive"
-tools/verify-production-source.sh "$archive"
+"$repo_root/tools/verify-production-source.sh" "$archive" "$resolved"
 cp "$repo_root/packaging/fedora/$name.spec" "$topdir/SPECS/$name.spec"
 if [[ ${AAHA_IN_PINNED_FEDORA_CONTAINER:-} == 1 ]]; then
   if [[ ! -f /.dockerenv && ! -f /run/.containerenv ]] ||
@@ -61,7 +66,7 @@ if [[ ! -f "$binary" || ! -f "$source" ]]; then
   exit 1
 fi
 cp "$binary" "$source" "$output/"
-tools/verify-production-rpm.sh "$output/$(basename "$binary")"
+"$repo_root/tools/verify-production-rpm.sh" "$output/$(basename "$binary")"
 (
   cd "$output"
   sha256sum "$(basename "$binary")" "$(basename "$source")" > SHA256SUMS

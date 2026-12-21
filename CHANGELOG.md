@@ -7,8 +7,11 @@ Last updated: 2026-12-21
 - Rebased the draft production candidate onto preview 5's frame-originated
   Docs PDF handler and pinned its Fedora 45 build to Qt base 6.12.1 and
   WebEngine 6.140.1. The public version remains unchanged.
-- Preparing preview 5 to handle the frame-originated Docs PDF print request.
-  Its exact RPM still needs an installed export test.
+- Installed preview 5 handles the frame-originated Docs PDF request with a
+  native KDE save dialog. A saved PDF contained the expected synthetic text,
+  and saved Docs and Sheets content survived a full process restart.
+- Nested folder upload still reports a failed synthetic `.` transfer item
+  even though the real folder and files arrive; physical drag testing is open.
 - Preview 4 used Fedora 45 WebEngine 6.140.1 and added a main-frame native
   print handler, but its installed Docs PDF test still showed no print dialog.
   The provider's request arrived through Qt's separate frame-print signal;
