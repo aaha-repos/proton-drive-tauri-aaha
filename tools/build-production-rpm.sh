@@ -39,7 +39,7 @@ if [[ ${AAHA_IN_PINNED_FEDORA_CONTAINER:-} == 1 ]]; then
   if [[ ! -f /.dockerenv && ! -f /run/.containerenv ]] ||
      [[ $(rpm -E '%{fedora}') != 45 || $(uname -m) != x86_64 ]] ||
      [[ $(rpm -q --qf '%{VERSION}-%{RELEASE}' qt6-qtbase) != 6.12.1-1.fc45 ]] ||
-     [[ $(rpm -q --qf '%{VERSION}-%{RELEASE}' qt6-qtwebengine) != 6.140.0-2.fc45 ]]; then
+     [[ $(rpm -q --qf '%{VERSION}-%{RELEASE}' qt6-qtwebengine) != 6.140.1-1.fc45 ]]; then
     printf 'Current container must be pinned Fedora 45 x86_64 with the reviewed Qt pair\n' >&2
     exit 1
   fi

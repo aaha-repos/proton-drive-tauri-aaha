@@ -55,7 +55,7 @@ for path in "${payload[@]}"; do
   fi
 done
 requirements=$(rpm -qp --requires "$candidate")
-for requirement in 'qt6-qtbase >= 6.12.1' 'qt6-qtwebengine >= 6.140.0'; do
+for requirement in 'qt6-qtbase >= 6.12.1' 'qt6-qtwebengine >= 6.140.1'; do
   if ! grep -Fxq "$requirement" <<< "$requirements"; then
     printf 'Production candidate RPM lacks dependency: %s\n' "$requirement" >&2
     exit 1

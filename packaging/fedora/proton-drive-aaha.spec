@@ -12,9 +12,9 @@ BuildRequires:  gcc-c++
 BuildRequires:  ninja-build
 BuildRequires:  desktop-file-utils
 BuildRequires:  qt6-qtbase-devel >= 6.12.1
-BuildRequires:  qt6-qtwebengine-devel >= 6.140.0
+BuildRequires:  qt6-qtwebengine-devel >= 6.140.1
 Requires:       qt6-qtbase >= 6.12.1
-Requires:       qt6-qtwebengine >= 6.140.0
+Requires:       qt6-qtwebengine >= 6.140.1
 Conflicts:      proton-drive-aaha-qt-preview
 
 %description
