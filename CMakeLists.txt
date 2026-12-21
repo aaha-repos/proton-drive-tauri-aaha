@@ -60,6 +60,11 @@ if(BUILD_TESTING)
   add_test(NAME drive_window COMMAND test_drive_window)
   set_tests_properties(drive_window PROPERTIES ENVIRONMENT "QT_QPA_PLATFORM=offscreen")
 
+  add_executable(test_frame_pdf_export tests/qt/test_frame_pdf_export.cpp)
+  target_link_libraries(test_frame_pdf_export PRIVATE proton_drive_qt_core Qt6::Test)
+  add_test(NAME frame_pdf_export COMMAND test_frame_pdf_export)
+  set_tests_properties(frame_pdf_export PROPERTIES ENVIRONMENT "QT_QPA_PLATFORM=offscreen")
+
   add_executable(test_download_manager tests/qt/test_download_manager.cpp)
   target_link_libraries(test_download_manager PRIVATE proton_drive_qt_core Qt6::Test)
   add_test(NAME download_manager COMMAND test_download_manager)

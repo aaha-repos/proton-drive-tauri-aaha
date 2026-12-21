@@ -5,11 +5,20 @@
 
 #include <QTimer>
 #include <QCloseEvent>
+#include <QDir>
 #include <QEventLoop>
+#include <QFile>
+#include <QFileDialog>
+#include <QFileInfo>
 #include <QMessageBox>
+#include <QPointer>
 #include <QPrintDialog>
 #include <QPrinter>
+#include <QRegularExpression>
+#include <QSaveFile>
 #include <QScopedValueRollback>
+#include <QStandardPaths>
+#include <QWebEngineFrame>
 #include <QWebEngineSettings>
 
 DriveView::DriveView(BrowserSession *session, QWidget *parent)
@@ -42,11 +51,17 @@ DriveWindow::DriveWindow(BrowserSession *session, bool popup, QWidget *parent)
     });
     connect(page_, &QWebEnginePage::windowCloseRequested, this, &DriveWindow::close);
     connect(page_, &QWebEnginePage::printRequested, this, &DriveWindow::printPage);
+    connect(page_, &QWebEnginePage::printRequestedByFrame, this,
+            &DriveWindow::saveFramePdf);
     if (popup) {
         connect(page_, &DrivePage::topLevelNavigationRejected, this, [this] {
             QTimer::singleShot(0, this, &DriveWindow::close);
         });
     }
+}
+
+DriveWindow::~DriveWindow() {
+    alive_->store(false, std::memory_order_release);
 }
 
 DriveView *DriveWindow::view() const {
@@ -58,7 +73,7 @@ DrivePage *DriveWindow::page() const {
 }
 
 void DriveWindow::printPage() {
-    if (printing_) {
+    if (printing_ || framePdfPending_) {
         return;
     }
     QScopedValueRollback printingGuard(printing_, true);
@@ -91,8 +106,98 @@ void DriveWindow::printPage() {
     }
 }
 
+void DriveWindow::saveFramePdf(QWebEngineFrame frame) {
+    if (printing_ || framePdfPending_) {
+        return;
+    }
+    if (!frame.isValid()) {
+        QMessageBox::warning(this, QStringLiteral("PDF export failed"),
+                             QStringLiteral("The document is no longer available."));
+        return;
+    }
+    framePdfPending_ = true;
+
+    QString name = windowTitle().trimmed();
+    name.replace(QRegularExpression(QStringLiteral(R"([\\/:*?\"<>|])")),
+                 QStringLiteral("_"));
+    if (name.isEmpty() || name == QStringLiteral(".") || name == QStringLiteral("..")) {
+        name = QStringLiteral("Proton document");
+    }
+    const QString downloads = QStandardPaths::writableLocation(QStandardPaths::DownloadLocation);
+    const QString suggested = QDir(downloads.isEmpty() ? QDir::homePath() : downloads)
+                                  .filePath(name.left(120) + QStringLiteral(".pdf"));
+    QFileDialog dialog(this, QStringLiteral("Save document as PDF"), suggested,
+                       QStringLiteral("PDF files (*.pdf)"));
+    dialog.setAcceptMode(QFileDialog::AcceptSave);
+    dialog.setDefaultSuffix(QStringLiteral("pdf"));
+    dialog.setSupportedSchemes({QStringLiteral("file")});
+    if (dialog.exec() != QDialog::Accepted) {
+        framePdfPending_ = false;
+        return;
+    }
+    const QString path = dialog.selectedFiles().value(0);
+    if (path.isEmpty() || !QFileInfo(path).isAbsolute() || !frame.isValid()) {
+        framePdfPending_ = false;
+        QMessageBox::warning(this, QStringLiteral("PDF export failed"),
+                             QStringLiteral("The selected document or location is unavailable."));
+        return;
+    }
+    const QFileInfo selected(path);
+    if (selected.isSymLink()) {
+        framePdfPending_ = false;
+        QMessageBox::warning(this, QStringLiteral("PDF export not saved"),
+                             QStringLiteral("Choose a regular file instead of a symbolic link."));
+        return;
+    }
+    const bool replacementConfirmed = selected.exists();
+    QPointer<DriveWindow> owner(this);
+    const auto alive = alive_;
+    frame.printToPdf([owner, alive, path, replacementConfirmed](const QByteArray &pdf) {
+        if (!alive->load(std::memory_order_acquire) || !owner) {
+            return;
+        }
+        bool saved = false;
+        bool newPathCollision = false;
+        if (pdf.isEmpty()) {
+            // A destroyed or navigated frame can complete with an empty result.
+        } else if (replacementConfirmed) {
+            // The save dialog already asked for permission to replace this file.
+            if (!QFileInfo(path).isSymLink()) {
+                QSaveFile output(path);
+                saved = output.open(QIODevice::WriteOnly)
+                        && output.write(pdf) == pdf.size() && output.commit();
+            }
+        } else {
+            // NewOnly makes the no-overwrite decision atomic if another process
+            // creates the path after the save dialog closes.
+            QFile output(path);
+            if (output.open(QIODevice::WriteOnly | QIODevice::NewOnly,
+                            QFileDevice::ReadOwner | QFileDevice::WriteOwner)) {
+                const bool written = output.write(pdf) == pdf.size() && output.flush();
+                output.close();
+                saved = written && output.error() == QFileDevice::NoError;
+                if (!saved) {
+                    output.remove();
+                }
+            } else {
+                const QFileInfo current(path);
+                newPathCollision = current.exists() || current.isSymLink();
+            }
+        }
+
+        owner->framePdfPending_ = false;
+        if (newPathCollision) {
+            QMessageBox::warning(owner, QStringLiteral("PDF export not saved"),
+                                 QStringLiteral("A file now exists at the selected location. Choose another name."));
+        } else if (!saved) {
+            QMessageBox::warning(owner, QStringLiteral("PDF export failed"),
+                                 QStringLiteral("Could not save the PDF."));
+        }
+    });
+}
+
 void DriveWindow::closeEvent(QCloseEvent *event) {
-    if (printing_) {
+    if (printing_ || framePdfPending_) {
         event->ignore();
         return;
     }

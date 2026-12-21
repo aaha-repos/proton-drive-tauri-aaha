@@ -1,7 +1,7 @@
 # SPDX-License-Identifier: Apache-2.0
 Name:           proton-drive-aaha-qt-preview
 Version:        3.0.0~preview
-Release:        4%{?dist}
+Release:        5%{?dist}
 Summary:        Unofficial Qt preview for Proton Drive on Fedora KDE
 License:        Apache-2.0 AND CC-BY-4.0
 URL:            https://github.com/aaha-repos/proton-drive-tauri-aaha
@@ -43,6 +43,9 @@ desktop-file-validate packaging/fedora/proton-drive-aaha-qt-preview.desktop
 %{_datadir}/icons/hicolor/scalable/apps/proton-drive-aaha-qt-preview.svg
 
 %changelog
+* Mon Dec 21 2026 Codex <codex@openai.com> - 3.0.0~preview-5
+- Prepare frame-originated Docs PDF print requests for installed requalification
+
 * Mon Dec 21 2026 Codex <codex@openai.com> - 3.0.0~preview-4
 - Rebuild against Fedora 45 WebEngine 6.140.1 for PDF print-path qualification
 

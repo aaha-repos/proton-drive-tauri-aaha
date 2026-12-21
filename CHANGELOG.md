@@ -4,8 +4,12 @@ Last updated: 2026-12-21
 
 ## Unreleased — Qt preview
 
-- Preparing preview 4 against Fedora 45 WebEngine 6.140.1 for native Docs
-  PDF print support. The rebuilt artifact still needs its own installed test.
+- Preparing preview 5 to handle the frame-originated Docs PDF print request.
+  Its exact RPM still needs an installed export test.
+- Preview 4 used Fedora 45 WebEngine 6.140.1 and added a main-frame native
+  print handler, but its installed Docs PDF test still showed no print dialog.
+  The provider's request arrived through Qt's separate frame-print signal;
+  preview 4 remains a failed qualification artifact.
 - Installed preview 3 testing confirmed the last-window transfer warning,
   signed-in session retention across restart and reinstall, and core Drive,
   Docs and Sheets workflows. PDF export exposed the missing native print path.

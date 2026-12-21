@@ -5,6 +5,8 @@
 #include <QPointer>
 #include <QApplication>
 #include <QDialog>
+#include <QFileDialog>
+#include <QFileInfo>
 #include <QMessageBox>
 #include <QPushButton>
 #include <QSignalSpy>
@@ -12,6 +14,7 @@
 #include <QTest>
 #include <QTimer>
 #include <QWebEngineProfile>
+#include <QWebEngineFrame>
 
 class ExposedDrivePage : public DrivePage {
 public:
@@ -84,6 +87,7 @@ private slots:
     void everyPageGuardsTopLevelNavigation();
     void pageConsoleDoesNotLogContentOrSource();
     void popupPrintRequestOpensDesktopDialog();
+    void popupFramePrintRequestOpensPdfSaveDialog();
     void closingMainWindowOffersAChoiceForActiveDownload();
     void closingLastMainWindowWarnsBeforeBrowserDownloadStarts();
     void closingLastPopupWindowWarnsWhenMainIsHidden();
@@ -200,6 +204,54 @@ void DriveWindowTest::popupPrintRequestOpensDesktopDialog() {
     QVERIFY(QMetaObject::invokeMethod(window->page(), "printRequested", Qt::DirectConnection));
     QCOMPARE(request.count(), 1);
     QTRY_VERIFY_WITH_TIMEOUT(sawDialog, 3000);
+    observer.stop();
+    watchdog.stop();
+}
+
+void DriveWindowTest::popupFramePrintRequestOpensPdfSaveDialog() {
+    QTemporaryDir dir;
+    QVERIFY(dir.isValid());
+    BrowserSession session(profilePaths(dir.filePath("data"), dir.filePath("cache")));
+    DriveWindow *popup = session.createWindow(true);
+    popup->show();
+
+    QSignalSpy loaded(popup->page(), &QWebEnginePage::loadFinished);
+    popup->page()->setUrl(QUrl(QStringLiteral("about:blank")));
+    QTRY_VERIFY_WITH_TIMEOUT(!loaded.isEmpty(), 5000);
+    QVERIFY(loaded.first().first().toBool());
+    const QWebEngineFrame frame = popup->page()->mainFrame();
+    QVERIFY(frame.isValid());
+    QSignalSpy request(popup->page(), &QWebEnginePage::printRequestedByFrame);
+    bool sawSaveDialog = false;
+    QTimer observer;
+    QObject::connect(&observer, &QTimer::timeout, &observer, [&] {
+        if (auto *dialog = qobject_cast<QFileDialog *>(QApplication::activeModalWidget())) {
+            sawSaveDialog = dialog->acceptMode() == QFileDialog::AcceptSave
+                            && dialog->defaultSuffix() == QStringLiteral("pdf")
+                            && dialog->supportedSchemes() == QStringList{QStringLiteral("file")};
+            dialog->reject();
+            observer.stop();
+        }
+    });
+    QTimer watchdog;
+    watchdog.setSingleShot(true);
+    QObject::connect(&watchdog, &QTimer::timeout, &watchdog, [] {
+        if (auto *dialog = qobject_cast<QDialog *>(QApplication::activeModalWidget())) {
+            dialog->reject();
+        }
+        for (QWidget *widget : QApplication::topLevelWidgets()) {
+            if (auto *dialog = qobject_cast<QDialog *>(widget);
+                dialog && dialog->isVisible() && dialog->isModal()) {
+                dialog->reject();
+            }
+        }
+    });
+    watchdog.start(5000);
+    observer.start(10);
+    QVERIFY(QMetaObject::invokeMethod(popup->page(), "printRequestedByFrame",
+                                      Qt::DirectConnection, Q_ARG(QWebEngineFrame, frame)));
+    QCOMPARE(request.count(), 1);
+    QTRY_VERIFY_WITH_TIMEOUT(sawSaveDialog, 3000);
     observer.stop();
     watchdog.stop();
 }
