@@ -22,19 +22,20 @@ fi
 
 name=proton-drive-aaha
 version=3.0.0
-release=1.fc45
+release=2.fc45
 topdir="$repo_root/build/rpm-production"
 output="$repo_root/dist/qt-production"
 mkdir -p "$topdir"/{BUILD,BUILDROOT,RPMS,SOURCES,SPECS,SRPMS} "$output"
 archive="$topdir/SOURCES/$name-$version.tar.gz"
 git -C "$repo_root" archive --format=tar --prefix="$name-$version/" "$resolved" -- \
-  CMakeLists.txt src-qt tests/qt assets/qt/aaha-drive.svg \
+  CMakeLists.txt src-qt tests/qt assets/qt/aaha-drive-folder.svg \
   packaging/fedora/Containerfile.production \
   packaging/fedora/proton-drive-aaha.desktop \
   packaging/fedora/proton-drive-aaha.spec \
   tools/build-production-rpm.sh tools/verify-production-rpm.sh \
   tools/verify-production-source.sh tools/test-production-lifecycle.sh \
-  LICENSE LICENSES/CC-BY-4.0.txt README.md PRIVACY.md NOTICE CHANGELOG.md \
+  LICENSE LICENSES/CC-BY-4.0.txt LICENSES/GPL-3.0-only.txt LICENSES/LGPL-3.0-only.txt \
+  README.md PRIVACY.md SECURITY.md NOTICE CHANGELOG.md \
   docs/research/2026-12-08-fedora-qtwebengine-google-boundary.md \
   docs/research/2026-12-08-proton-drive-qt-provider-rights.md \
   docs/testing/fedora-qt-production.md | gzip -n > "$archive"

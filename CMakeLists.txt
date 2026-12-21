@@ -13,9 +13,11 @@ set(AAHA_EDITION "preview" CACHE STRING "Qt package edition: preview or producti
 set_property(CACHE AAHA_EDITION PROPERTY STRINGS preview production)
 if(AAHA_EDITION STREQUAL "production")
   set(AAHA_APP_NAME proton-drive-aaha)
+  set(AAHA_APP_ICON assets/qt/aaha-drive-folder.svg)
   set(AAHA_DESKTOP_FILE packaging/fedora/proton-drive-aaha.desktop)
 elseif(AAHA_EDITION STREQUAL "preview")
   set(AAHA_APP_NAME proton-drive-aaha-qt-preview)
+  set(AAHA_APP_ICON assets/qt/aaha-drive.svg)
   set(AAHA_DESKTOP_FILE packaging/fedora/proton-drive-aaha-qt-preview.desktop)
 else()
   message(FATAL_ERROR "AAHA_EDITION must be preview or production")
@@ -43,7 +45,7 @@ endif()
 install(TARGETS ${AAHA_APP_NAME} RUNTIME DESTINATION ${CMAKE_INSTALL_BINDIR})
 install(FILES ${AAHA_DESKTOP_FILE}
         DESTINATION ${CMAKE_INSTALL_DATAROOTDIR}/applications)
-install(FILES assets/qt/aaha-drive.svg
+install(FILES ${AAHA_APP_ICON}
         DESTINATION ${CMAKE_INSTALL_DATAROOTDIR}/icons/hicolor/scalable/apps
         RENAME ${AAHA_APP_NAME}.svg)
 set(AAHA_DOCDIR ${CMAKE_INSTALL_DATAROOTDIR}/doc/${AAHA_APP_NAME})

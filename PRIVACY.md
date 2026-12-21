@@ -1,3 +1,4 @@
+<!-- SPDX-License-Identifier: Apache-2.0 -->
 # Privacy and network behavior
 
 Last updated: 2026-12-21

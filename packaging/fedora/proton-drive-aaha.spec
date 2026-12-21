@@ -1,8 +1,8 @@
 # SPDX-License-Identifier: Apache-2.0
 Name:           proton-drive-aaha
 Version:        3.0.0
-Release:        1%{?dist}
-Summary:        Unofficial Qt desktop shell for Proton Drive on Fedora KDE
+Release:        2%{?dist}
+Summary:        Unofficial desktop app for Proton Drive
 License:        Apache-2.0 AND CC-BY-4.0
 URL:            https://github.com/aaha-repos/proton-drive-tauri-aaha
 Source0:        %{name}-%{version}.tar.gz
@@ -18,7 +18,7 @@ Requires:       qt6-qtwebengine >= 6.140.1
 Conflicts:      proton-drive-aaha-qt-preview
 
 %description
-This unofficial AAHA Qt shell opens Proton Drive's hosted web app in a
+AAHA Drive is an unofficial desktop app that opens Proton Drive in a
 dedicated Qt WebEngine window. It does not provide native file sync.
 
 %prep
@@ -36,13 +36,18 @@ desktop-file-validate packaging/fedora/proton-drive-aaha.desktop
 %cmake_install
 
 %files
-%license LICENSE LICENSES/CC-BY-4.0.txt
-%doc README.md PRIVACY.md NOTICE
+%license LICENSE NOTICE LICENSES/CC-BY-4.0.txt
+%license LICENSES/GPL-3.0-only.txt LICENSES/LGPL-3.0-only.txt
+%doc README.md PRIVACY.md SECURITY.md
 %doc %{_docdir}/%{name}/docs
 %{_bindir}/proton-drive-aaha
 %{_datadir}/applications/proton-drive-aaha.desktop
 %{_datadir}/icons/hicolor/scalable/apps/proton-drive-aaha.svg
 
 %changelog
+* Mon Dec 21 2026 Codex <codex@openai.com> - 3.0.0-2
+- Identify the unofficial desktop app as AAHA Drive
+- Keep attribution and Qt license texts installed when documentation is skipped
+
 * Fri Dec 11 2026 Codex <codex@openai.com> - 3.0.0-1
 - Private production identity candidate for Fedora KDE upgrade qualification

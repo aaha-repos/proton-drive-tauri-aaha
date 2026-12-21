@@ -53,7 +53,7 @@ QDBusMessage downloadNotificationMessage(const DownloadNotice &notice) {
                                     : QStringList{};
     QVariantMap hints;
     hints.insert(QStringLiteral("desktop-entry"), QGuiApplication::desktopFileName());
-    message.setArguments({QStringLiteral("Proton Drive (AAHA)"),
+    message.setArguments({QGuiApplication::applicationDisplayName(),
                           QVariant::fromValue(uint(0)),
                           QCoreApplication::applicationName(),
                           notice.summary, notificationBodyMarkup(notice.body), actions, hints, -1});

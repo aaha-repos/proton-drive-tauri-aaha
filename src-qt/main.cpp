@@ -5,7 +5,6 @@
 
 #include <QApplication>
 #include <QDir>
-#include <QIcon>
 #include <QMessageBox>
 #include <QStandardPaths>
 
@@ -30,13 +29,11 @@ int main(int argc, char **argv) {
 #endif
     );
     QCoreApplication::setOrganizationName(QStringLiteral("AAHA"));
-    QCoreApplication::setApplicationName(identity.applicationName);
-    QGuiApplication::setDesktopFileName(identity.desktopFileName);
-    app.setWindowIcon(QIcon::fromTheme(identity.iconName));
+    identity.apply();
 
     const QString runtime = QStandardPaths::writableLocation(QStandardPaths::RuntimeLocation);
     if (runtime.isEmpty() || !QDir(runtime).exists()) {
-        QMessageBox::critical(nullptr, QStringLiteral("Proton Drive"),
+        QMessageBox::critical(nullptr, identity.displayName,
                               QStringLiteral("A private runtime directory is required to open the Qt profile safely."));
         return 1;
     }
@@ -59,7 +56,7 @@ int main(int argc, char **argv) {
         window->show();
         return app.exec();
     } catch (const std::exception &) {
-        QMessageBox::critical(nullptr, QStringLiteral("Proton Drive"),
+        QMessageBox::critical(nullptr, identity.displayName,
                               QStringLiteral("The private Qt profile could not be opened."));
         return 1;
     }

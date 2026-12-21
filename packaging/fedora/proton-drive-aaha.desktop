@@ -1,9 +1,9 @@
 # SPDX-License-Identifier: Apache-2.0
 [Desktop Entry]
 Type=Application
-Name=Proton Drive (AAHA)
+Name=AAHA Drive
 GenericName=Cloud storage web app
-Comment=Unofficial Qt desktop shell for Proton Drive
+Comment=Unofficial desktop app for Proton Drive
 Exec=proton-drive-aaha
 Icon=proton-drive-aaha
 Terminal=false

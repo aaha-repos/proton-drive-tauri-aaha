@@ -1,7 +1,7 @@
 <!-- SPDX-License-Identifier: CC-BY-4.0 -->
 # Proton Drive Qt wrapper: provider rights and release boundary
 
-Checked December 8, 2026. Scope: an unofficial AAHA Fedora KDE Qt WebEngine shell that loads Proton's hosted Drive, Docs, Sheets, and account pages. This design does not ship Proton source, the Drive SDK or CLI, or a separate Drive API client. These public sources establish release risks, not legal clearance or Proton endorsement.
+Initial review December 8, 2026. Updated December 21, 2026 for AAHA Drive, an unofficial AAHA Fedora KDE Qt WebEngine shell that loads Proton's hosted Drive, Docs, Sheets, and account pages. This design does not ship Proton source, the Drive SDK or CLI, or a separate Drive API client. These public sources establish release risks, not legal clearance or Proton endorsement.
 
 ## Linux product scope and web workflow
 
@@ -15,7 +15,11 @@ Proton's current Terms apply to account and service use. Section 2 restricts res
 
 Section 8 says the Terms do not grant rights to Proton trademarks without prior written permission. Proton's SDK README separately asks third-party apps to avoid Proton logos, trademarks, and design elements, distinguish themselves from official products, and disclose third-party status when prompting for account details. That README is evidence of Proton's stated integration expectations, but its SDK/API operating rules should not be presented as directly governing this pure hosted-web design. [Proton Terms, §8](https://proton.me/legal/terms); [Drive SDK README](https://github.com/ProtonDriveApps/sdk/blob/main/README.md).
 
-The existing Tauri [NOTICE](../../NOTICE) says its included icon belongs to Proton. Its icon cannot simply be inherited as cleared AAHA artwork. Before a Qt RPM is promoted, review the actual icon, app title, desktop file, package metadata, screenshots, and affiliation wording together; use original AAHA art or obtain a documented rights basis for any provider mark. Proton's [media kit](https://proton.me/media/kit) grants use of assets in accompanying media that links back to Proton, but does not clearly authorize an unofficial app icon or identity. This report makes no categorical conclusion about every descriptive mention of the Proton product name.
+The [legacy Tauri notice](https://github.com/aaha-repos/proton-drive-tauri-aaha/blob/38aa664de51396e19cd38dc4a9a93f70a4421f06/NOTICE) credits the original service icon to Proton. The Qt packages exclude that image. The [media kit](https://proton.me/media/kit) concerns accompanying media and offers no clear authorization to use an official logo as an independent launcher.
+
+On December 21 the owner approved **AAHA Drive**, the description **Unofficial desktop app for Proton Drive**, and the [original cloud-folder icon](../../assets/qt/aaha-drive-folder.svg) under [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/legalcode.en). The artwork was drawn for Adam And His Agents with AI assistance using original vector paths. The icon has a blue folder, white cloud and amber tab. Its release form adds an accessible title, description and attribution to the approved artwork. Keep the attribution and indicate changes. The artwork license grants no trademark rights. The separate Fold organization mark is outside this RPM.
+
+The descriptive reference tells users which service the wrapper opens. Retaining the technical identifier `proton-drive-aaha` permits a normal upgrade from Tauri. The [notice](../../NOTICE) disclaims affiliation. AAHA's approval records its own design choice. No Proton authorization or sponsorship has been established.
 
 ## Source and Qt redistribution boundary
 
@@ -23,9 +27,16 @@ The [Proton WebClients repository](https://github.com/ProtonMail/WebClients) sta
 
 Qt WebEngine uses Chromium and has Qt-specific LGPLv3/GPLv2/GPLv3 or commercial licensing plus Chromium component licenses. Confirm the chosen Fedora Qt packages, RPM payload, source and notice obligations against the actual build before distribution. The wrapper's Apache-2.0 [LICENSE](../../LICENSE) alone does not settle dependencies. [Qt WebEngine licensing](https://doc.qt.io/qtwebengine/qtwebengine-licensing.html).
 
-## Unresolved release sign-off
+## Fedora package review
 
-1. **Provider identity and rights:** Owner review of the final name, original icon and visuals, RPM/desktop metadata, and conspicuous unofficial status. Use original AAHA art; if a Proton logo or provider-derived icon is retained, obtain prior written permission. Review descriptive product-name use separately; this source check found no blanket app-branding permission.
-2. **Artifact boundary and licenses:** Review the Qt source and candidate RPM for copied Proton material or direct SDK/API behavior, then resolve Qt/Chromium notices and the new COPR channel's package eligibility. Reassess this report if the architecture changes.
-3. **Installed behavior and trust:** On the owner's Fedora 45 KDE workstation, install the checksum-identified preview RPM, use the chosen fresh Qt profile and manual sign-in, and verify Drive, Docs, Sheets, related windows, uploads, downloads, and restart persistence. The earlier Simple Browser result establishes renderer feasibility only. Record sanitized results without credentials or document contents.
-4. **Decision:** Apply the settled [AAHA licensing framework #14](https://github.com/aaha-repos/aaha-strategy/issues/14) through an app-specific exact-artifact and channel sign-off, then obtain the owner's production cutover approval for the signed COPR candidate. The [Qt replacement design](../superpowers/specs/2026-12-08-proton-drive-qt-replacement-design.md) keeps the existing Tauri release and profile available through that decision.
+The original [September README and privacy notice](https://github.com/aaha-repos/proton-drive-tauri-aaha/tree/714330b6e3f1aac2562483773f3e063c588669db) predate the new documentation default. On December 21 the owner confirmed control of both files and their existing Apache-2.0 coverage. Their license identifiers record that scope. The new security policy, marked research and test guides, and cloud-folder artwork use CC BY 4.0.
+
+The production build uses dynamically linked Fedora Qt libraries. Headers for Core, DBus, GUI, Network, Print Support, Widgets, WebEngine Core and WebEngine Widgets offer LGPLv3. Qt Test is used for tests. The production RPM installs the GPLv3 and LGPLv3 texts from Fedora's Qt base package together with a notice explaining shared library replacement and debugging. See [LGPLv3 sections 3 and 4](https://spdx.org/licenses/LGPL-3.0-only.html) and [Qt's licensing guidance](https://www.qt.io/development/open-source-lgpl-obligations). Fedora supplies the runtime and separately licensed Chromium components. Repeat the check if the dependency or linking model changes.
+
+Fedora's license data lists [Apache-2.0](https://forge.fedoraproject.org/legal/fedora-license-data/src/commit/7d596349a19b469525b68f3522e8ff60d998af1b/data/Apache-2.0.toml) as allowed and [CC-BY-4.0](https://forge.fedoraproject.org/legal/fedora-license-data/src/commit/7d596349a19b469525b68f3522e8ff60d998af1b/data/CC-BY-4.0.toml) as allowed for content and documentation. AAHA uses the latter for the new icon and marked documents. The [COPR rules](https://docs.copr.fedorainfracloud.org/user_documentation.html#what-i-can-build-in-copr) apply to all uploaded material, including the source package. The Qt source archive deliberately excludes legacy client material and the build fetches no proprietary content.
+
+## Remaining release evidence
+
+- Confirm the provenance of all contributed materials and record the maintainer's rights and security review against the exact protected revision, package digests and intended channel.
+- Verify the actual COPR output and signing key. Check license and notice files with optional documentation disabled. Recheck the installed desktop identity, network observations, profile retention, accessibility and managed DNF lifecycle on the signed build.
+- Keep the signed candidate and release decision separate from private preview results. No account data belongs in this record.

@@ -7,6 +7,7 @@
 #include <QFile>
 #include <QFileInfo>
 #include <QGuiApplication>
+#include <QIcon>
 #include <QSignalSpy>
 #include <QTemporaryDir>
 #include <QTest>
@@ -100,23 +101,27 @@ void DownloadManagerTest::notificationBodyEscapesMarkupAndControls() {
 void DownloadManagerTest::notificationDesktopIdentityMatchesEdition() {
     struct RestoreIdentity {
         QString application = QCoreApplication::applicationName();
+        QString displayName = QGuiApplication::applicationDisplayName();
         QString desktopFile = QGuiApplication::desktopFileName();
+        QIcon icon = QGuiApplication::windowIcon();
         ~RestoreIdentity() {
             QCoreApplication::setApplicationName(application);
+            QGuiApplication::setApplicationDisplayName(displayName);
             QGuiApplication::setDesktopFileName(desktopFile);
+            QGuiApplication::setWindowIcon(icon);
         }
     } restore;
 
     for (const auto edition : {AppEdition::Preview, AppEdition::Production}) {
         const AppIdentity identity = appIdentity(edition);
-        QCoreApplication::setApplicationName(identity.applicationName);
-        QGuiApplication::setDesktopFileName(identity.desktopFileName);
+        identity.apply();
         for (const bool success : {true, false}) {
             const QDBusMessage message = downloadNotificationMessage(
                 downloadNotice(QStringLiteral("/tmp/synthetic.txt"), success));
             QCOMPARE(message.member(), QStringLiteral("Notify"));
             const QVariantList args = message.arguments();
             QCOMPARE(args.size(), 8);
+            QCOMPARE(args.at(0).toString(), identity.displayName);
             QCOMPARE(args.at(2).toString(), identity.iconName);
             QCOMPARE(args.at(6).toMap().value(QStringLiteral("desktop-entry")).toString(),
                      identity.desktopFileName);

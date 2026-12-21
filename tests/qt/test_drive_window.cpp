@@ -1,3 +1,4 @@
+#include "app_identity.h"
 #include "browser_session.h"
 #include "drive_page.h"
 #include "drive_window.h"
@@ -39,17 +40,20 @@ struct CloseAttempt {
     bool closed;
     bool sawPrompt;
     bool clickedChoice;
+    QString title;
+    QString text;
 };
 
 CloseAttempt closeChoosing(DriveWindow *window, QMessageBox::StandardButton choice) {
-    bool sawPrompt = false;
-    bool clickedChoice = false;
+    CloseAttempt attempt{};
     QTimer clicker;
     QObject::connect(&clicker, &QTimer::timeout, &clicker, [&] {
         if (auto *box = qobject_cast<QMessageBox *>(QApplication::activeModalWidget())) {
-            sawPrompt = true;
+            attempt.sawPrompt = true;
+            attempt.title = box->windowTitle();
+            attempt.text = box->text();
             if (auto *button = box->button(choice)) {
-                clickedChoice = true;
+                attempt.clickedChoice = true;
                 button->click();
                 clicker.stop();
             }
@@ -64,10 +68,10 @@ CloseAttempt closeChoosing(DriveWindow *window, QMessageBox::StandardButton choi
     });
     clicker.start(10);
     watchdog.start(2000);
-    const bool closed = window->close();
+    attempt.closed = window->close();
     clicker.stop();
     watchdog.stop();
-    return {closed, sawPrompt, clickedChoice};
+    return attempt;
 }
 } // namespace
 
@@ -81,7 +85,10 @@ class DriveWindowTest : public QObject {
     Q_OBJECT
 
 private slots:
+    void init();
     void mainWindowUsesOwnedShell();
+    void windowTitlesIncludeEditionOnce_data();
+    void windowTitlesIncludeEditionOnce();
     void popupKeepsTheSharedProfileAndCloses();
     void popupBlankIsOnlyTheFirstNavigation();
     void everyPageGuardsTopLevelNavigation();
@@ -94,16 +101,59 @@ private slots:
     void closingNonLastPopupDoesNotCancelSessionDownload();
 };
 
+void DriveWindowTest::init() {
+    appIdentity(AppEdition::Production).apply();
+}
+
 void DriveWindowTest::mainWindowUsesOwnedShell() {
     QTemporaryDir dir;
     QVERIFY(dir.isValid());
     BrowserSession session(profilePaths(dir.path() + "/data", dir.path() + "/cache"));
     DriveWindow *window = session.createWindow(false);
     QVERIFY(window != nullptr);
-    QCOMPARE(window->windowTitle(), QStringLiteral("Proton Drive"));
+    QCOMPARE(window->windowTitle(), QStringLiteral("AAHA Drive"));
     QCOMPARE(window->size(), QSize(1360, 860));
     QCOMPARE(window->minimumSize(), QSize(800, 560));
     QCOMPARE(window->page()->profile(), session.profile());
+}
+
+void DriveWindowTest::windowTitlesIncludeEditionOnce_data() {
+    QTest::addColumn<bool>("preview");
+    QTest::addColumn<bool>("popup");
+    QTest::addColumn<QString>("displayName");
+    QTest::newRow("production-main") << false << false << QStringLiteral("AAHA Drive");
+    QTest::newRow("production-popup") << false << true << QStringLiteral("AAHA Drive");
+    QTest::newRow("preview-main") << true << false << QStringLiteral("Proton Drive (AAHA Qt Preview)");
+    QTest::newRow("preview-popup") << true << true << QStringLiteral("Proton Drive (AAHA Qt Preview)");
+}
+
+void DriveWindowTest::windowTitlesIncludeEditionOnce() {
+    QFETCH(bool, preview);
+    QFETCH(bool, popup);
+    QFETCH(QString, displayName);
+    if (preview) {
+        appIdentity(AppEdition::Preview).apply();
+    }
+    QTemporaryDir dir;
+    QVERIFY(dir.isValid());
+    BrowserSession session(profilePaths(dir.filePath("data"), dir.filePath("cache")));
+    DriveWindow *window = session.createWindow(popup);
+    QCOMPARE(window->windowTitle(), displayName);
+
+    // Simulate provider title updates without loading an external page.
+    window->page()->titleChanged(QStringLiteral("Quarterly report | Proton Docs"));
+    const QString caption = QStringLiteral("Quarterly report | Proton Docs — ") + displayName;
+    QCOMPARE(window->windowTitle(), caption);
+    window->page()->titleChanged(caption);
+    QCOMPARE(window->windowTitle(), caption);
+    window->page()->titleChanged(displayName);
+    QCOMPARE(window->windowTitle(), displayName);
+    window->page()->titleChanged(QStringLiteral("Proton Drive"));
+    QCOMPARE(window->windowTitle(), preview ? displayName : QStringLiteral("Proton Drive — AAHA Drive"));
+    window->page()->titleChanged(QStringLiteral("about:blank"));
+    QCOMPARE(window->windowTitle(), displayName);
+    window->page()->titleChanged(QStringLiteral("   "));
+    QCOMPARE(window->windowTitle(), displayName);
 }
 
 void DriveWindowTest::popupKeepsTheSharedProfileAndCloses() {
@@ -176,11 +226,13 @@ void DriveWindowTest::popupPrintRequestOpensDesktopDialog() {
     // Emit the Qt signal that window.print() sends to the owning page instead.
     QSignalSpy request(window->page(), &QWebEnginePage::printRequested);
     bool sawDialog = false;
+    QString printCaption;
     QTimer observer;
     QObject::connect(&observer, &QTimer::timeout, &observer, [&] {
         if (auto *dialog = qobject_cast<QDialog *>(QApplication::activeModalWidget());
             dialog && dialog->inherits("QPrintDialog")) {
             sawDialog = true;
+            printCaption = dialog->windowTitle();
             dialog->reject();
             observer.stop();
         }
@@ -204,6 +256,7 @@ void DriveWindowTest::popupPrintRequestOpensDesktopDialog() {
     QVERIFY(QMetaObject::invokeMethod(window->page(), "printRequested", Qt::DirectConnection));
     QCOMPARE(request.count(), 1);
     QTRY_VERIFY_WITH_TIMEOUT(sawDialog, 3000);
+    QVERIFY(printCaption.endsWith(QStringLiteral(" — AAHA Drive")));
     observer.stop();
     watchdog.stop();
 }
@@ -221,11 +274,17 @@ void DriveWindowTest::popupFramePrintRequestOpensPdfSaveDialog() {
     QVERIFY(loaded.first().first().toBool());
     const QWebEngineFrame frame = popup->page()->mainFrame();
     QVERIFY(frame.isValid());
+    popup->page()->runJavaScript(QStringLiteral("document.title = 'Report: Q1/Q2'"));
+    QTRY_COMPARE_WITH_TIMEOUT(popup->windowTitle(), QStringLiteral("Report: Q1/Q2 — AAHA Drive"), 5000);
     QSignalSpy request(popup->page(), &QWebEnginePage::printRequestedByFrame);
     bool sawSaveDialog = false;
+    QString suggestedName;
+    QString saveCaption;
     QTimer observer;
     QObject::connect(&observer, &QTimer::timeout, &observer, [&] {
         if (auto *dialog = qobject_cast<QFileDialog *>(QApplication::activeModalWidget())) {
+            suggestedName = QFileInfo(dialog->selectedFiles().value(0)).fileName();
+            saveCaption = dialog->windowTitle();
             sawSaveDialog = dialog->acceptMode() == QFileDialog::AcceptSave
                             && dialog->defaultSuffix() == QStringLiteral("pdf")
                             && dialog->supportedSchemes() == QStringList{QStringLiteral("file")};
@@ -252,6 +311,8 @@ void DriveWindowTest::popupFramePrintRequestOpensPdfSaveDialog() {
                                       Qt::DirectConnection, Q_ARG(QWebEngineFrame, frame)));
     QCOMPARE(request.count(), 1);
     QTRY_VERIFY_WITH_TIMEOUT(sawSaveDialog, 3000);
+    QCOMPARE(suggestedName, QStringLiteral("Report_ Q1_Q2.pdf"));
+    QCOMPARE(saveCaption, QStringLiteral("Save document as PDF — AAHA Drive"));
     observer.stop();
     watchdog.stop();
 }
@@ -269,28 +330,18 @@ void DriveWindowTest::closingMainWindowOffersAChoiceForActiveDownload() {
     page.setHtml(QStringLiteral("<a id='file' download='sample.txt' href='data:text/plain,hello%20Qt'>Save</a>"));
     QTRY_VERIFY_WITH_TIMEOUT(!loaded.isEmpty(), 5000);
     QVERIFY(loaded.first().first().toBool());
-    bool sawPrompt = false;
-    bool stayedOpen = false;
+    CloseAttempt downloadAttempt{};
     connect(session.profile(), &QWebEngineProfile::downloadRequested, &page, [&] {
         QVERIFY(session.hasActiveDownloads());
-        QTimer timer;
-        QObject::connect(&timer, &QTimer::timeout, &timer, [&] {
-            if (auto *box = qobject_cast<QMessageBox *>(QApplication::activeModalWidget())) {
-                sawPrompt = true;
-                if (auto *button = box->button(QMessageBox::No)) {
-                    button->click();
-                    timer.stop();
-                }
-            }
-        });
-        timer.start(10);
-        stayedOpen = !window->close();
-        timer.stop();
+        downloadAttempt = closeChoosing(window, QMessageBox::No);
     });
     page.runJavaScript(QStringLiteral("document.getElementById('file').click()"));
     QTRY_VERIFY_WITH_TIMEOUT(!requests.isEmpty(), 5000);
-    QVERIFY(sawPrompt);
-    QVERIFY(stayedOpen);
+    QVERIFY(downloadAttempt.sawPrompt);
+    QVERIFY(downloadAttempt.clickedChoice);
+    QVERIFY(!downloadAttempt.closed);
+    QCOMPARE(downloadAttempt.title, QStringLiteral("Download in progress — AAHA Drive"));
+    QVERIFY(downloadAttempt.text.contains(QStringLiteral("AAHA Drive")));
     QVERIFY(window->isVisible());
     QTRY_VERIFY_WITH_TIMEOUT(!session.hasActiveDownloads(), 5000);
     const CloseAttempt exit = closeChoosing(window, QMessageBox::Yes);
@@ -312,11 +363,14 @@ void DriveWindowTest::closingLastMainWindowWarnsBeforeBrowserDownloadStarts() {
     QVERIFY(attempt.sawPrompt);
     QVERIFY(attempt.clickedChoice);
     QVERIFY(!attempt.closed);
+    QCOMPARE(attempt.title, QStringLiteral("Close window? — AAHA Drive"));
+    QVERIFY(attempt.text.contains(QStringLiteral("last AAHA Drive window")));
     QVERIFY(window->isVisible());
     QCOMPARE(browserDownloads.count(), 0);
 }
 
 void DriveWindowTest::closingLastPopupWindowWarnsWhenMainIsHidden() {
+    appIdentity(AppEdition::Preview).apply();
     QTemporaryDir dir;
     QVERIFY(dir.isValid());
     BrowserSession session(profilePaths(dir.filePath("data"), dir.filePath("cache")));
@@ -332,6 +386,8 @@ void DriveWindowTest::closingLastPopupWindowWarnsWhenMainIsHidden() {
     QVERIFY(attempt.sawPrompt);
     QVERIFY(attempt.clickedChoice);
     QVERIFY(!attempt.closed);
+    QCOMPARE(attempt.title, QStringLiteral("Close window? — Proton Drive (AAHA Qt Preview)"));
+    QVERIFY(attempt.text.contains(QStringLiteral("last Proton Drive (AAHA Qt Preview) window")));
     QVERIFY(!lifetime.isNull());
     QVERIFY(popup->isVisible());
 }
@@ -352,7 +408,7 @@ void DriveWindowTest::closingNonLastPopupDoesNotCancelSessionDownload() {
     QVERIFY(loaded.first().first().toBool());
 
     bool attempted = false;
-    CloseAttempt attempt{false, false, false};
+    CloseAttempt attempt{};
     connect(session.profile(), &QWebEngineProfile::downloadRequested, &page, [&] {
         QVERIFY(session.hasActiveDownloads());
         attempt = closeChoosing(popup, QMessageBox::Yes);

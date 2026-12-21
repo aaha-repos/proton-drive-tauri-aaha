@@ -1,8 +1,9 @@
-# Proton Drive for Fedora KDE — AAHA
+<!-- SPDX-License-Identifier: Apache-2.0 -->
+# AAHA Drive
 
 Last updated: 2026-12-21
 
-An unofficial desktop shell for [Proton Drive](https://drive.proton.me/) by Adam And His Agents (AAHA). It opens Proton's hosted web app; it does not provide native file sync or a Proton service. AAHA is not affiliated with Proton AG.
+**Unofficial desktop app for [Proton Drive](https://drive.proton.me/).** Adam And His Agents (AAHA) builds the desktop wrapper for Fedora KDE Plasma. Proton AG runs the hosted service. AAHA is independent of Proton AG. The app opens the website in its own window and does not sync a local folder.
 
 ## Editions
 
@@ -16,7 +17,7 @@ The [Tauri v2.0.1 release](https://github.com/aaha-repos/proton-drive-tauri-aaha
 
 ## Qt preview
 
-The next preview targets **Fedora 45 x86_64 KDE Plasma** with `qt6-qtbase-6.12.1-1.fc45` and `qt6-qtwebengine-6.140.1-1.fc45`, both in Fedora 45 stable updates. The app has a Qt-owned window around the official Drive, Docs and Sheets pages, one persistent Qt profile shared across its windows, guarded top-level navigation, single-instance focus, collision-safe downloads and local desktop notifications. Closing the last visible window asks for confirmation because Proton can prepare a transfer inside the page before Qt receives a browser download request. Browser push is disabled. Installed preview 3 testing confirmed that close confirmation during a provider transfer, along with core Drive, Docs and Sheets workflows. Preview 4's installed Docs PDF test still showed no print dialog because the provider used a frame-specific Qt print request. Preview 5 will need exact-artifact PDF and regression testing.
+Preview 5 targets **Fedora 45 x86_64 KDE Plasma** with `qt6-qtbase-6.12.1-1.fc45` and `qt6-qtwebengine-6.140.1-1.fc45`, both in Fedora 45 stable updates. The app has a Qt-owned window around the official Drive, Docs and Sheets pages, one persistent Qt profile shared across its windows, guarded top-level navigation, single-instance focus, collision-safe downloads and local desktop notifications. Closing the last visible window asks for confirmation because Proton can prepare a transfer inside the page before Qt receives a browser download request. Browser push is disabled. Installed preview 3 testing confirmed that close confirmation during a provider transfer, along with core Drive, Docs and Sheets workflows. Preview 4's installed Docs PDF test still showed no print dialog because the provider used a frame-specific Qt print request. Installed preview 5 passed the Docs PDF, restart and physical file drag checks. [Nested folder upload](https://github.com/aaha-repos/proton-drive-tauri-aaha/issues/4) can show a failed extra item even when the actual files arrive.
 
 The preview RPM is built from a clean, exact Git revision with:
 
@@ -36,7 +37,7 @@ The Qt profile uses the XDG data and cache locations, normally `~/.local/share/a
 
 ## Draft production RPM
 
-The production identity build is being prepared as a separate, unsigned Fedora 45 RPM. It uses the established `proton-drive-aaha` package, executable and desktop names, so DNF can upgrade the public Tauri v2.0.1 package while leaving Tauri's separate data directory intact. It conflicts with the Qt preview RPM: close the preview, remove only its package, and retain its Qt profile before installing a signed production candidate. The two Qt editions use the same profile and single-instance socket. The [production qualification guide](docs/testing/fedora-qt-production.md) describes the required signed-artifact and managed-update checks; no production RPM is approved for public installation yet.
+The unsigned Fedora 45 draft appears in KDE as **AAHA Drive**, with a blue cloud folder and an amber tab. It keeps the `proton-drive-aaha` package name, executable and desktop file ID so DNF can upgrade the public Tauri v2.0.1 package while leaving Tauri's separate data directory intact. It conflicts with the Qt preview RPM: close the preview, remove only its package, and retain its Qt profile before installing a signed production candidate. The two Qt editions use the same profile and single-instance socket. The [production qualification guide](docs/testing/fedora-qt-production.md) describes the required signed-artifact and managed-update checks; no production RPM is approved for public installation yet.
 
 Qt WebEngine contains Chromium code. The [Qt/Google boundary audit](docs/research/2026-12-08-fedora-qtwebengine-google-boundary.md) and [privacy notice](PRIVACY.md) describe what is known and what still requires final-artifact validation. An anonymous test on this Fedora host observed failed Chromium IPv6 reachability probes to a Google Public DNS address. The Qt preview does not include Google Chrome or a separate Chrome updater. This is not a promise that no Google endpoint can be contacted in every web flow.
 
@@ -56,8 +57,8 @@ The Tauri edition replaced an earlier Electron wrapper. Its WebKitGTK choice avo
 
 ## Release status
 
-The Qt preview is a private test artifact, and the production identity package is an unsigned draft. A public v3.0.0 Fedora RPM and new COPR channel require installed-artifact acceptance, the final network and rights review, security and repository controls, signed package/repository verification, and an owner cutover decision. Until then, the Tauri v2.0.1 release remains the public version.
+The Qt preview is a private test artifact, and the production identity package is an unsigned draft. A public v3.0.0 Fedora RPM and new COPR channel require installed-artifact acceptance, the final network and rights review, security and repository controls, package signature and repository trust verification, and an owner cutover decision. Until then, the Tauri v2.0.1 release remains the public version.
 
 ## License and affiliation
 
-AAHA wrapper code is Apache-2.0. The hosted Proton service and Fedora Qt dependencies have their own terms and licenses. See [NOTICE](NOTICE) and the [provider-rights review](docs/research/2026-12-08-proton-drive-qt-provider-rights.md).
+AAHA wrapper code is Apache-2.0. The [cloud-folder artwork](assets/qt/aaha-drive-folder.svg) is by Adam And His Agents under [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/). The hosted Proton service and Fedora Qt dependencies have their own terms and licenses. The Qt production package installs its [notice](NOTICE) and license texts under `/usr/share/licenses/proton-drive-aaha/`. See our [security policy](SECURITY.md) and [provider-rights review](docs/research/2026-12-08-proton-drive-qt-provider-rights.md).

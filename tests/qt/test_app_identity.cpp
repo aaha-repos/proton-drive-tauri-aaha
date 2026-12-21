@@ -15,9 +15,11 @@ void AppIdentityTest::identitiesAndSharedProfile() {
     const AppIdentity preview = appIdentity(AppEdition::Preview);
     const AppIdentity production = appIdentity(AppEdition::Production);
     QCOMPARE(preview.applicationName, QStringLiteral("proton-drive-aaha-qt-preview"));
+    QCOMPARE(preview.displayName, QStringLiteral("Proton Drive (AAHA Qt Preview)"));
     QCOMPARE(preview.desktopFileName, preview.applicationName);
     QCOMPARE(preview.iconName, preview.applicationName);
     QCOMPARE(production.applicationName, QStringLiteral("proton-drive-aaha"));
+    QCOMPARE(production.displayName, QStringLiteral("AAHA Drive"));
     QCOMPARE(production.desktopFileName, production.applicationName);
     QCOMPARE(production.iconName, production.applicationName);
     QCOMPARE(preview.socketName, QStringLiteral("aaha-proton-drive-qt"));

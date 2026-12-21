@@ -31,12 +31,14 @@ podman run --rm --shm-size=512m \
     printf tauri > /home/test/.local/share/com.adamandhisagents.protondrive/sentinel
     printf qt > /home/test/.local/share/aaha/proton-drive-qt/storage/sentinel
     dnf --nogpgcheck -q -y upgrade /tmp/production.rpm >/tmp/dnf-production.log 2>&1 || { cat /tmp/dnf-production.log; exit 1; }
-    test "$(rpm -q --qf "%{VERSION}-%{RELEASE}" proton-drive-aaha)" = 3.0.0-1.fc45
+    test "$(rpm -q --qf "%{VERSION}-%{RELEASE}" proton-drive-aaha)" = 3.0.0-2.fc45
     test "$(rpm -qf --qf "%{NAME}" /usr/bin/proton-drive-aaha)" = proton-drive-aaha
     test -f /usr/share/applications/proton-drive-aaha.desktop
     test -f /usr/share/icons/hicolor/scalable/apps/proton-drive-aaha.svg
     grep -Fxq Exec=proton-drive-aaha /usr/share/applications/proton-drive-aaha.desktop
     grep -Fxq Icon=proton-drive-aaha /usr/share/applications/proton-drive-aaha.desktop
+    grep -Fxq "Name=AAHA Drive" /usr/share/applications/proton-drive-aaha.desktop
+    grep -Fxq "Comment=Unofficial desktop app for Proton Drive" /usr/share/applications/proton-drive-aaha.desktop
     grep -Fxq StartupWMClass=proton-drive-aaha /usr/share/applications/proton-drive-aaha.desktop
     for old_icon in \
       /usr/share/icons/hicolor/32x32/apps/proton-drive-aaha.png \
@@ -85,8 +87,13 @@ podman run --rm --shm-size=512m \
     test "$(rpm -q --qf "%{NAME}" proton-drive-aaha-qt-preview)" = proton-drive-aaha-qt-preview
     dnf -q -y remove proton-drive-aaha-qt-preview >/tmp/dnf-remove-preview.log 2>&1 || { cat /tmp/dnf-remove-preview.log; exit 1; }
     test "$(cat /home/test/.local/share/aaha/proton-drive-qt/storage/sentinel)" = qt
-    dnf --nogpgcheck -q -y install /tmp/production.rpm >/tmp/dnf-production.log 2>&1 || { cat /tmp/dnf-production.log; exit 1; }
-    test "$(rpm -q --qf "%{VERSION}-%{RELEASE}" proton-drive-aaha)" = 3.0.0-1.fc45
+    dnf --nogpgcheck --no-docs -q -y install /tmp/production.rpm >/tmp/dnf-production.log 2>&1 || { cat /tmp/dnf-production.log; exit 1; }
+    test "$(rpm -q --qf "%{VERSION}-%{RELEASE}" proton-drive-aaha)" = 3.0.0-2.fc45
+    test ! -e /usr/share/doc/proton-drive-aaha/README.md
+    for file in LICENSE NOTICE CC-BY-4.0.txt GPL-3.0-only.txt LGPL-3.0-only.txt; do
+      test -s "/usr/share/licenses/proton-drive-aaha/$file"
+    done
+    printf "production_licenses_without_docs=pass\n"
     test "$(cat /home/test/.local/share/aaha/proton-drive-qt/storage/sentinel)" = qt
     dnf -q -y remove proton-drive-aaha >/tmp/dnf-remove-production.log 2>&1 || { cat /tmp/dnf-remove-production.log; exit 1; }
     ! rpm -q proton-drive-aaha >/dev/null

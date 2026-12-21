@@ -7,9 +7,12 @@ enum class AppEdition { Preview, Production };
 
 struct AppIdentity {
     QString applicationName;
+    QString displayName;
     QString desktopFileName;
     QString iconName;
     QString socketName;
+
+    void apply() const;
 };
 
 AppIdentity appIdentity(AppEdition edition);

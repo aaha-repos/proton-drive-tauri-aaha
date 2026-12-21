@@ -3,6 +3,7 @@
 #include "navigation_policy.h"
 
 #include <QDesktopServices>
+#include <QGuiApplication>
 #include <QMessageBox>
 #include <QWebEngineCertificateError>
 #include <QWebEngineFileSystemAccessRequest>
@@ -18,7 +19,7 @@ DrivePage::DrivePage(QWebEngineProfile *profile, bool popupBootstrap, QObject *p
     connect(this, &QWebEnginePage::certificateError, this,
             [](QWebEngineCertificateError error) {
                 error.rejectCertificate();
-                QMessageBox::warning(nullptr, QStringLiteral("Proton Drive"),
+                QMessageBox::warning(nullptr, QGuiApplication::applicationDisplayName(),
                                      QStringLiteral("The site's certificate could not be verified. Navigation was blocked."));
             });
 }
