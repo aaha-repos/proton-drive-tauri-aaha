@@ -1,6 +1,6 @@
 <!-- SPDX-License-Identifier: Apache-2.0 -->
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 128 128" role="img" aria-labelledby="title description">
-  <title id="title">AAHA Drive preview</title>
+  <title id="title">AAHA Drive</title>
   <desc id="description">Original AAHA letter A on a dark blue square</desc>
   <rect x="4" y="4" width="120" height="120" rx="26" fill="#17324a"/>
   <path d="M30 94 64 29 98 94" fill="none" stroke="#f7fbfd" stroke-width="13" stroke-linecap="round" stroke-linejoin="round"/>

@@ -2,10 +2,19 @@
 
 Last updated: 2026-12-21
 
-## Unreleased — Qt preview
+## Unreleased — Qt preview and production candidate
 
-- Preparing preview 5 to handle the frame-originated Docs PDF print request.
-  Its exact RPM still needs an installed export test.
+- The second production draft uses AAHA Drive and its original cloud-folder
+  icon. Its RPM preserves the package name and includes the Qt license
+  texts and attribution even when optional documentation is skipped.
+- Rebased the draft production candidate onto preview 5's frame-originated
+  Docs PDF handler and pinned its Fedora 45 build to Qt base 6.12.1 and
+  WebEngine 6.140.1. The public version remains unchanged.
+- Installed preview 5 handles the frame-originated Docs PDF request with a
+  native KDE save dialog. A saved PDF contained the expected synthetic text,
+  and saved Docs and Sheets content survived a full process restart.
+- Nested folder upload still reports a failed synthetic `.` transfer item
+  even though the real folder and files arrive. Physical file drag passed.
 - Preview 4 used Fedora 45 WebEngine 6.140.1 and added a main-frame native
   print handler, but its installed Docs PDF test still showed no print dialog.
   The provider's request arrived through Qt's separate frame-print signal;
@@ -13,6 +22,10 @@ Last updated: 2026-12-21
 - Installed preview 3 testing confirmed the last-window transfer warning,
   signed-in session retention across restart and reinstall, and core Drive,
   Docs and Sheets workflows. PDF export exposed the missing native print path.
+- Prepared a draft production Qt package under the existing
+  `proton-drive-aaha` RPM/launcher identity, with a package conflict against
+  the private preview and the same Qt profile path. Public cutover remains
+  gated by exact-artifact acceptance, rights, security and COPR checks.
 - Rebuilt the private preview for Fedora 45's Qt base 6.12.1 and separately
   versioned Qt WebEngine 6.140.0 packages. Rechecked the source and privacy
   boundary for this earlier pair, including failed Chromium IPv6 route probes

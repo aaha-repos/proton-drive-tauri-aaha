@@ -10,6 +10,7 @@
 #include <QFile>
 #include <QFileDialog>
 #include <QFileInfo>
+#include <QGuiApplication>
 #include <QMessageBox>
 #include <QPointer>
 #include <QPrintDialog>
@@ -20,6 +21,23 @@
 #include <QStandardPaths>
 #include <QWebEngineFrame>
 #include <QWebEngineSettings>
+
+namespace {
+QString windowCaption(const QString &title) {
+    const QString name = QGuiApplication::applicationDisplayName();
+    const QString text = title.trimmed();
+    // The preview name already includes the provider's base title.
+    if (text.isEmpty() || text == QStringLiteral("about:blank")
+        || name.startsWith(text + QStringLiteral(" ("))) {
+        return name;
+    }
+    // Qt can append the display name on desktop platforms unless it is already last.
+    if (text == name || text.endsWith(QLatin1Char(' ') + name)) {
+        return text;
+    }
+    return text + QStringLiteral(" — ") + name;
+}
+} // namespace
 
 DriveView::DriveView(BrowserSession *session, QWidget *parent)
     : QWebEngineView(parent), session_(session) {}
@@ -36,7 +54,7 @@ DriveWindow::DriveWindow(BrowserSession *session, bool popup, QWidget *parent)
       session_(session),
       view_(new DriveView(session, this)),
       page_(new DrivePage(session->profile(), popup, view_)) {
-    setWindowTitle(QStringLiteral("Proton Drive"));
+    setWindowTitle(QGuiApplication::applicationDisplayName());
     resize(1360, 860);
     setMinimumSize(800, 560);
     if (popup) {
@@ -47,7 +65,7 @@ DriveWindow::DriveWindow(BrowserSession *session, bool popup, QWidget *parent)
     page_->settings()->setAttribute(QWebEngineSettings::JavascriptCanOpenWindows, true);
 
     connect(page_, &QWebEnginePage::titleChanged, this, [this](const QString &title) {
-        setWindowTitle(title.trimmed().isEmpty() ? QStringLiteral("Proton Drive") : title);
+        setWindowTitle(windowCaption(title));
     });
     connect(page_, &QWebEnginePage::windowCloseRequested, this, &DriveWindow::close);
     connect(page_, &QWebEnginePage::printRequested, this, &DriveWindow::printPage);
@@ -79,6 +97,7 @@ void DriveWindow::printPage() {
     QScopedValueRollback printingGuard(printing_, true);
     QPrinter printer(QPrinter::HighResolution);
     QPrintDialog dialog(&printer, this);
+    dialog.setWindowTitle(windowCaption(dialog.windowTitle()));
     dialog.setOption(QAbstractPrintDialog::PrintToFile);
     if (dialog.exec() != QDialog::Accepted) {
         return;
@@ -101,7 +120,7 @@ void DriveWindow::printPage() {
     }
     disconnect(connection);
     if (!success) {
-        QMessageBox::warning(this, QStringLiteral("Print failed"),
+        QMessageBox::warning(this, windowCaption(QStringLiteral("Print failed")),
                              QStringLiteral("Could not print this document."));
     }
 }
@@ -111,22 +130,22 @@ void DriveWindow::saveFramePdf(QWebEngineFrame frame) {
         return;
     }
     if (!frame.isValid()) {
-        QMessageBox::warning(this, QStringLiteral("PDF export failed"),
+        QMessageBox::warning(this, windowCaption(QStringLiteral("PDF export failed")),
                              QStringLiteral("The document is no longer available."));
         return;
     }
     framePdfPending_ = true;
 
-    QString name = windowTitle().trimmed();
+    QString name = page_->title().trimmed();
     name.replace(QRegularExpression(QStringLiteral(R"([\\/:*?\"<>|])")),
                  QStringLiteral("_"));
     if (name.isEmpty() || name == QStringLiteral(".") || name == QStringLiteral("..")) {
-        name = QStringLiteral("Proton document");
+        name = QStringLiteral("Document");
     }
     const QString downloads = QStandardPaths::writableLocation(QStandardPaths::DownloadLocation);
     const QString suggested = QDir(downloads.isEmpty() ? QDir::homePath() : downloads)
                                   .filePath(name.left(120) + QStringLiteral(".pdf"));
-    QFileDialog dialog(this, QStringLiteral("Save document as PDF"), suggested,
+    QFileDialog dialog(this, windowCaption(QStringLiteral("Save document as PDF")), suggested,
                        QStringLiteral("PDF files (*.pdf)"));
     dialog.setAcceptMode(QFileDialog::AcceptSave);
     dialog.setDefaultSuffix(QStringLiteral("pdf"));
@@ -138,14 +157,14 @@ void DriveWindow::saveFramePdf(QWebEngineFrame frame) {
     const QString path = dialog.selectedFiles().value(0);
     if (path.isEmpty() || !QFileInfo(path).isAbsolute() || !frame.isValid()) {
         framePdfPending_ = false;
-        QMessageBox::warning(this, QStringLiteral("PDF export failed"),
+        QMessageBox::warning(this, windowCaption(QStringLiteral("PDF export failed")),
                              QStringLiteral("The selected document or location is unavailable."));
         return;
     }
     const QFileInfo selected(path);
     if (selected.isSymLink()) {
         framePdfPending_ = false;
-        QMessageBox::warning(this, QStringLiteral("PDF export not saved"),
+        QMessageBox::warning(this, windowCaption(QStringLiteral("PDF export not saved")),
                              QStringLiteral("Choose a regular file instead of a symbolic link."));
         return;
     }
@@ -187,10 +206,10 @@ void DriveWindow::saveFramePdf(QWebEngineFrame frame) {
 
         owner->framePdfPending_ = false;
         if (newPathCollision) {
-            QMessageBox::warning(owner, QStringLiteral("PDF export not saved"),
+            QMessageBox::warning(owner, windowCaption(QStringLiteral("PDF export not saved")),
                                  QStringLiteral("A file now exists at the selected location. Choose another name."));
         } else if (!saved) {
-            QMessageBox::warning(owner, QStringLiteral("PDF export failed"),
+            QMessageBox::warning(owner, windowCaption(QStringLiteral("PDF export failed")),
                                  QStringLiteral("Could not save the PDF."));
         }
     });
@@ -204,12 +223,13 @@ void DriveWindow::closeEvent(QCloseEvent *event) {
     // Proton can prepare a transfer in-page before Qt emits downloadRequested.
     if (session_->isLastVisibleWindow(this)) {
         const bool activeDownload = session_->hasActiveDownloads();
+        const QString title = activeDownload ? QStringLiteral("Download in progress")
+                                             : QStringLiteral("Close window?");
+        const QString warning = activeDownload
+            ? QStringLiteral("Downloads are still in progress. Cancel them and close %1?")
+            : QStringLiteral("Closing the last %1 window may interrupt in-progress transfers or unsaved changes. Close anyway?");
         const auto answer = QMessageBox::question(
-            this, activeDownload ? QStringLiteral("Download in progress")
-                                 : QStringLiteral("Close Proton Drive?"),
-            activeDownload
-                ? QStringLiteral("Downloads are still in progress. Cancel them and close?")
-                : QStringLiteral("Closing the last Proton Drive window may interrupt in-progress transfers or unsaved changes. Close anyway?"),
+            this, windowCaption(title), warning.arg(QGuiApplication::applicationDisplayName()),
             QMessageBox::Yes | QMessageBox::No, QMessageBox::No);
         if (answer != QMessageBox::Yes) {
             event->ignore();

@@ -3,8 +3,10 @@
 #include <QDBusMessage>
 #include <QDBusPendingCallWatcher>
 #include <QDBusPendingReply>
+#include <QCoreApplication>
 #include <QDesktopServices>
 #include <QFileInfo>
+#include <QGuiApplication>
 #include <QUrl>
 #include <QVariantMap>
 
@@ -41,6 +43,23 @@ QString notificationBodyMarkup(const QString &plain) {
     return printableText(plain).toHtmlEscaped();
 }
 
+QDBusMessage downloadNotificationMessage(const DownloadNotice &notice) {
+    QDBusMessage message = QDBusMessage::createMethodCall(
+        QStringLiteral("org.freedesktop.Notifications"),
+        QStringLiteral("/org/freedesktop/Notifications"),
+        QStringLiteral("org.freedesktop.Notifications"), QStringLiteral("Notify"));
+    const QStringList actions = notice.offerReveal
+                                    ? QStringList{QStringLiteral("show"), QStringLiteral("Show in folder")}
+                                    : QStringList{};
+    QVariantMap hints;
+    hints.insert(QStringLiteral("desktop-entry"), QGuiApplication::desktopFileName());
+    message.setArguments({QGuiApplication::applicationDisplayName(),
+                          QVariant::fromValue(uint(0)),
+                          QCoreApplication::applicationName(),
+                          notice.summary, notificationBodyMarkup(notice.body), actions, hints, -1});
+    return message;
+}
+
 DesktopIntegration::DesktopIntegration(QDBusConnection bus, QObject *parent)
     : QObject(parent), bus_(std::move(bus)) {
     if (bus_.isConnected()) {
@@ -64,19 +83,7 @@ void DesktopIntegration::notifyDownload(const QString &path, bool success) {
         return;
     }
 
-    QDBusMessage message = QDBusMessage::createMethodCall(
-        QStringLiteral("org.freedesktop.Notifications"),
-        QStringLiteral("/org/freedesktop/Notifications"),
-        QStringLiteral("org.freedesktop.Notifications"), QStringLiteral("Notify"));
-    const QStringList actions = notice.offerReveal
-                                    ? QStringList{QStringLiteral("show"), QStringLiteral("Show in folder")}
-                                    : QStringList{};
-    QVariantMap hints;
-    hints.insert(QStringLiteral("desktop-entry"), QStringLiteral("proton-drive-aaha-qt-preview"));
-    message.setArguments({QStringLiteral("Proton Drive (AAHA)"),
-                          QVariant::fromValue(uint(0)),
-                          QStringLiteral("proton-drive-aaha-qt-preview"),
-                          notice.summary, notificationBodyMarkup(notice.body), actions, hints, -1});
+    QDBusMessage message = downloadNotificationMessage(notice);
     auto *watcher = new QDBusPendingCallWatcher(bus_.asyncCall(message), this);
     connect(watcher, &QDBusPendingCallWatcher::finished, this,
             [this, watcher, path, notice] {
