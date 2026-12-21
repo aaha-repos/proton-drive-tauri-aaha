@@ -13,7 +13,7 @@
 
 ## Global Constraints
 
-- Preview 5 (`6eef256975e14f1ce93628bb1cc86a5f8a389b72`, RPM SHA256 `45dbf30593775648d77c429b7a062d6afef3f4b20fc820c40c150ddf7dd24e59`) passed an installed Docs PDF save and restart check on the dedicated Fedora KDE Wayland test workstation. Physical drag remains unverified, and nested folder upload reports a failed synthetic `.` transfer item. Do not merge, publish, promote, or cut over until the remaining preview checks and release gates pass.
+- Preview 5 (`6eef256975e14f1ce93628bb1cc86a5f8a389b72`, RPM SHA256 `45dbf30593775648d77c429b7a062d6afef3f4b20fc820c40c150ddf7dd24e59`) passed installed Docs PDF save, restart, and physical Dolphin file-drag checks on the dedicated Fedora KDE Wayland test workstation. Nested folder upload reports a failed synthetic `.` transfer item. Do not merge, publish, promote, or cut over until the remaining preview checks and release gates pass.
 - Target only Fedora 45 x86_64 KDE Plasma for v3.0.0. The test workstation has `qt6-qtbase-6.12.1-1.fc45` and `qt6-qtwebengine-6.140.1-1.fc45`; recheck regular Fedora DNF metadata before the exact build and install test.
 - Production uses `proton-drive-aaha` for the RPM, executable, desktop file, icon name, and Qt application identity. Preview remains `proton-drive-aaha-qt-preview`. The production RPM version starts at `3.0.0-1.fc45`, subject to a normal release increment for any changed candidate.
 - Production and preview share `aaha/proton-drive-qt/storage`, `aaha/proton-drive-qt/cache`, and the `aaha-proton-drive-qt` single-instance socket. Require all preview processes to exit before installing or opening production; do not copy, reset, or remove the Qt profile.

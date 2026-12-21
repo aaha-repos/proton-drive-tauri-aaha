@@ -1,6 +1,7 @@
 #pragma once
 
 #include <QDBusConnection>
+#include <QDBusMessage>
 #include <QHash>
 #include <QObject>
 #include <QString>
@@ -13,6 +14,7 @@ struct DownloadNotice {
 
 DownloadNotice downloadNotice(const QString &path, bool success);
 QString notificationBodyMarkup(const QString &plain);
+QDBusMessage downloadNotificationMessage(const DownloadNotice &notice);
 
 class DesktopIntegration : public QObject {
     Q_OBJECT
