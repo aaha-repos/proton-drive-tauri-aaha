@@ -31,7 +31,7 @@ The script writes an RPM, SRPM, `SHA256SUMS` and `source-revision.txt` under `di
 AAHA_PREVIEW_USE_FEDORA_CONTAINER=1 tools/build-preview-rpm.sh <full-commit-sha>
 ```
 
-See the [private-host acceptance guide](docs/testing/fedora-qt-preview.md) for checksum verification, installation and the full test sequence. The local preview RPM is **unsigned** and is not a managed release or a COPR package.
+See the [private-host acceptance guide](https://github.com/aaha-repos/proton-drive-tauri-aaha/blob/6eef256975e14f1ce93628bb1cc86a5f8a389b72/docs/testing/fedora-qt-preview.md) for checksum verification, installation and the full test sequence. The local preview RPM is **unsigned** and is not a managed release or a COPR package.
 
 The Qt profile uses the XDG data and cache locations, normally `~/.local/share/aaha/proton-drive-qt/storage/` and `~/.cache/aaha/proton-drive-qt/cache/`. It is independent of the preview launcher name so an accepted production Qt package can use the same profile after every preview process has exited. Qt saves session cookies to disk for the requested restart persistence. Do not remove either edition's profile during validation.
 
@@ -53,7 +53,7 @@ sudo dnf install ./proton-drive-aaha-[0-9]*.x86_64.rpm
 
 Its in-app pages are Proton HTTPS origins; external web and mail links use the system handler. Docs and Sheets use related WebKit windows, and downloads use the desktop Downloads folder and local notifications. Fedora's WebKitGTK supplies the renderer; the Tauri edition does not bundle Chromium.
 
-The Tauri edition replaced an earlier Electron wrapper. Its WebKitGTK choice avoided bundling Chromium in that edition; the Qt preview makes a different, disclosed renderer choice. Historical Tauri behavior and changes are in [CHANGELOG.md](CHANGELOG.md).
+The Tauri edition replaced an earlier Electron wrapper. Its WebKitGTK choice avoided bundling Chromium in that edition; the Qt preview makes a different, disclosed renderer choice. Historical Tauri behavior and changes are in the source repository’s `CHANGELOG.md`.
 
 ## Release status
 
@@ -61,4 +61,4 @@ The Qt preview is a private test artifact, and the production identity package i
 
 ## License and affiliation
 
-AAHA wrapper code is Apache-2.0. The [cloud-folder artwork](assets/qt/aaha-drive-folder.svg) is by Adam And His Agents under [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/). The hosted Proton service and Fedora Qt dependencies have their own terms and licenses. The Qt production package installs its [notice](NOTICE) and license texts under `/usr/share/licenses/proton-drive-aaha/`. See our [security policy](SECURITY.md) and [provider-rights review](docs/research/2026-12-08-proton-drive-qt-provider-rights.md).
+AAHA wrapper code is Apache-2.0. The cloud-folder artwork (`/usr/share/icons/hicolor/scalable/apps/proton-drive-aaha.svg`) is by Adam And His Agents under [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/). The hosted Proton service and Fedora Qt dependencies have their own terms and licenses. The Qt production package installs its `NOTICE` and license texts under `/usr/share/licenses/proton-drive-aaha/`. See our [security policy](SECURITY.md) and [provider-rights review](docs/research/2026-12-08-proton-drive-qt-provider-rights.md).

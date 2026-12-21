@@ -1,7 +1,7 @@
 # SPDX-License-Identifier: Apache-2.0
 Name:           proton-drive-aaha
 Version:        3.0.0
-Release:        2%{?dist}
+Release:        3%{?dist}
 Summary:        Unofficial desktop app for Proton Drive
 License:        Apache-2.0 AND CC-BY-4.0
 URL:            https://github.com/aaha-repos/proton-drive-tauri-aaha
@@ -45,6 +45,9 @@ desktop-file-validate packaging/fedora/proton-drive-aaha.desktop
 %{_datadir}/icons/hicolor/scalable/apps/proton-drive-aaha.svg
 
 %changelog
+* Mon Dec 21 2026 Codex <codex@openai.com> - 3.0.0-3
+- Make documentation references usable in the installed RPM
+
 * Mon Dec 21 2026 Codex <codex@openai.com> - 3.0.0-2
 - Identify the unofficial desktop app as AAHA Drive
 - Keep attribution and Qt license texts installed when documentation is skipped

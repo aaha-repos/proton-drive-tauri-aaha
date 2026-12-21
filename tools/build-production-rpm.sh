@@ -22,7 +22,7 @@ fi
 
 name=proton-drive-aaha
 version=3.0.0
-release=2.fc45
+release=3.fc45
 topdir="$repo_root/build/rpm-production"
 output="$repo_root/dist/qt-production"
 mkdir -p "$topdir"/{BUILD,BUILDROOT,RPMS,SOURCES,SPECS,SRPMS} "$output"
