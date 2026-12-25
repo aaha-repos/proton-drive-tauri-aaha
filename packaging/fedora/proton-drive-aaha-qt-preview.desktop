@@ -1,0 +1,13 @@
+# SPDX-License-Identifier: Apache-2.0
+[Desktop Entry]
+Type=Application
+Name=Proton Drive (AAHA Qt Preview)
+GenericName=Cloud storage web app
+Comment=Unofficial Qt desktop shell for Proton Drive
+Exec=proton-drive-aaha-qt-preview
+Icon=proton-drive-aaha-qt-preview
+Terminal=false
+Categories=Network;FileTransfer;
+Keywords=drive;storage;files;proton;aaha;
+StartupNotify=true
+StartupWMClass=proton-drive-aaha-qt-preview
