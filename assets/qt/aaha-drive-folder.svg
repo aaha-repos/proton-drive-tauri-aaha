@@ -1,0 +1,20 @@
+<!-- SPDX-License-Identifier: CC-BY-4.0 -->
+<!-- AAHA Drive cloud folder, 2026 Adam And His Agents (AAHA).
+     https://creativecommons.org/licenses/by/4.0/ -->
+<svg xmlns="http://www.w3.org/2000/svg" width="48" height="48" viewBox="0 0 48 48" role="img" aria-labelledby="title description">
+<title id="title">AAHA Drive</title>
+<desc id="description">White cloud on a blue folder with an amber tab</desc>
+<defs>
+<linearGradient id="amber" x1="0" y1="0" x2="0" y2="1"><stop stop-color="#FFCE58"/><stop offset="1" stop-color="#FF8C2B"/></linearGradient>
+<linearGradient id="azure" x1="0" y1="0" x2="0" y2="1"><stop stop-color="#56CFFF"/><stop offset="1" stop-color="#147EE7"/></linearGradient>
+<linearGradient id="deep" x1="0" y1="0" x2="0" y2="1"><stop stop-color="#2664CE"/><stop offset="1" stop-color="#163A96"/></linearGradient>
+<linearGradient id="paper" x1="0" y1="0" x2="0" y2="1"><stop stop-color="#FFFFFF"/><stop offset="1" stop-color="#CEEAFF"/></linearGradient>
+</defs>
+<path fill="#1A4897" d="M4 13q0-3 3-3h12l4 4h18q3 0 3 3v20q0 3-3 3H7q-3 0-3-3Z"/>
+<path fill="url(#deep)" d="M4 12q0-3 3-3h12l4 4h18q3 0 3 3v20q0 3-3 3H7q-3 0-3-3Z"/>
+<path fill="url(#amber)" d="M7 9h12l4 4H4v-1q0-3 3-3Z"/>
+<path fill="url(#paper)" d="M7 18q0-2 2-2h30q2 0 2 2v12H7Z"/>
+<rect x="4" y="19" width="40" height="20" rx="3.5" fill="url(#azure)"/>
+<path fill="#083E98" opacity=".18" d="m13 33 6 6h21q4 0 4-4v-1l-7-7-5 3-4-5Z"/>
+<path fill="white" d="M17.1 34C11 34 11 26.6 16.7 26.1C18 19.3 28 19 29.8 26C36.5 24.3 38 34 31.5 34Z"/>
+</svg>
