@@ -1,21 +1,61 @@
-Proton Drive (AAHA) — Tauri edition
+AAHA Drive — unofficial desktop app for Proton Drive
 Copyright 2026 Adam And His Agents (AAHA)
 
-This product is licensed under the Apache License, Version 2.0.
+The AAHA wrapper and launcher code is licensed under Apache-2.0. See LICENSE.
+AAHA-authored research and test documents marked SPDX-License-Identifier:
+CC-BY-4.0 are licensed under Creative Commons Attribution 4.0 International.
+The production Qt RPM includes its full legal text from source
+LICENSES/CC-BY-4.0.txt at
+/usr/share/licenses/proton-drive-aaha/CC-BY-4.0.txt
+(https://creativecommons.org/licenses/by/4.0/legalcode).
+README.md and PRIVACY.md remain under Apache-2.0, as confirmed by
+their rights holder. SECURITY.md is licensed under CC BY 4.0.
 
---------------------------------------------------------------------------
-Trademark & affiliation disclaimer
---------------------------------------------------------------------------
-This is an UNOFFICIAL, third-party desktop wrapper. It is NOT affiliated
-with, endorsed by, or sponsored by Proton AG. "Proton", "Proton Drive",
-and related names and logos are trademarks of Proton AG.
+Trademark and affiliation
+-------------------------
+This is an UNOFFICIAL, third-party desktop wrapper. It is not affiliated
+with, endorsed by, or sponsored by Proton AG. “Proton”, “Proton Drive”,
+and related names and logos are trademarks of Proton AG. Proton provides
+the hosted service. AAHA does not resell it or redistribute the web app.
+An AAHA-authored browser filter removes synthetic directory markers from
+the folder selection before Drive handles it. See PRIVACY.md.
 
-This project contains only the wrapper/launcher code authored by
-Adam And His Agents. It loads the official Proton Drive web app
-(https://drive.proton.me) inside a Tauri (WebKitGTK) window. It does not
-include, modify, or redistribute Proton's software or service. The Proton
-Drive icon included here is the property of Proton AG and is used solely to
-identify the app being launched.
+Artwork
+-------
+AAHA Drive cloud folder, 2026 Adam And His Agents (AAHA).
+The original blue folder with an amber tab and white cloud was drawn
+for AAHA with AI assistance. The artwork is available under CC BY 4.0.
+Credit Adam And His Agents, link to https://creativecommons.org/licenses/by/4.0/
+and indicate changes. The license grants no trademark or endorsement rights.
+Source: assets/qt/aaha-drive-folder.svg in
+https://github.com/aaha-repos/proton-drive-tauri-aaha
 
-Your use of Proton Drive through this wrapper remains subject to Proton's
+The older Qt preview uses a separate Apache-2.0 letter A icon. The Proton
+icon credited in the legacy Tauri notice is excluded from the Qt packages.
+
+Third-party software
+--------------------
+The public Tauri release uses Fedora WebKitGTK. This Qt application
+dynamically links Fedora's Qt 6 Core, DBus, GUI, Network, Print Support,
+Widgets, WebEngine Core and WebEngine Widgets libraries. The Qt portions
+of those libraries and this application's use of them are covered by the
+GNU Lesser General Public License version 3 (LGPLv3). Qt copyright belongs
+to The Qt Company Ltd and other Qt contributors.
+
+The production RPM includes this notice and copies of the GNU GPLv3 and
+LGPLv3 in /usr/share/licenses/proton-drive-aaha/. You may replace the Qt
+libraries with modified, interface-compatible versions and reverse engineer
+the application to debug such modifications. Fedora distributes the shared
+libraries separately. The matching Fedora source RPMs can be identified
+with the following command.
+
+rpm -q --queryformat '%{SOURCERPM}\n' qt6-qtbase qt6-qtwebengine
+
+Qt WebEngine includes Chromium and components under separate terms.
+See /usr/share/licenses/qt6-qtwebengine/ in Fedora's runtime package and
+https://doc.qt.io/qt-6/qtwebengine-licensing.html for license information.
+The AAHA RPM does not bundle the Qt libraries, Google Chrome, a separate
+Chromium runtime or Proton's web client, SDK or CLI source.
+
+Use of Proton Drive through any edition remains subject to Proton's
 own Terms of Service and Privacy Policy.
